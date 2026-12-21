@@ -1,0 +1,116 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Ad;
+use App\Models\AdImage;
+use App\Models\Area;
+use App\Models\Category;
+use App\Models\CategoryField;
+use App\Models\City;
+use App\Models\Favorite;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+
+class SellerAdController extends Controller
+{
+    public function showLogin(): View { return view('auth.login'); }
+    public function login(Request $request): RedirectResponse
+    {
+        $creds = $request->validate(['email' => ['required', 'email'], 'password' => ['required']]);
+        if (Auth::attempt($creds, $request->boolean('remember'))) {
+            $request->session()->regenerate();
+            return redirect()->intended(route('seller.ads'));
+        }
+        return back()->withErrors(['email' => 'Invalid credentials.'])->onlyInput('email');
+    }
+    public function showRegister(): View { return view('auth.register'); }
+    public function register(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['name' => ['required', 'string', 'max:120'], 'email' => ['required', 'email', 'unique:users,email'], 'password' => ['required', 'min:8', 'confirmed']]);
+        $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => Hash::make($data['password'])]);
+        Auth::login($user);
+        return redirect()->route('seller.ads')->with('status', 'Account created.');
+    }
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout(); $request->session()->invalidate(); $request->session()->regenerateToken();
+        return redirect()->route('home');
+    }
+    public function myAds(): View
+    {
+        $ads = Ad::with(['city', 'category', 'images'])->where('user_id', Auth::id())->latest()->paginate(15);
+        return view('seller.ads', compact('ads'));
+    }
+    public function create(): View
+    {
+        $cities = City::where('is_active', true)->orderBy('sort_order')->get();
+        $areas = Area::where('is_active', true)->orderBy('name')->get();
+        $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
+        $fields = CategoryField::orderBy('id')->get();
+        return view('seller.create', compact('cities', 'areas', 'categories', 'fields'));
+    }
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate(['title' => ['required', 'string', 'max:200'], 'category_id' => ['required', 'exists:categories,id'], 'city_id' => ['required', 'exists:cities,id'], 'area_id' => ['nullable', 'exists:areas,id'], 'price' => ['nullable', 'numeric', 'min:0'], 'condition' => ['required', 'in:new,used'], 'contact_phone' => ['required', 'string', 'max:30'], 'description' => ['required', 'string', 'max:5000'], 'is_negotiable' => ['nullable'], 'images.*' => ['nullable', 'image', 'max:4096']]);
+        $baseSlug = Str::slug($data['title']) ?: 'ad';
+        $slug = $baseSlug . '-' . Str::lower(Str::random(6));
+        $ad = Ad::create(['user_id' => Auth::id(), 'category_id' => $data['category_id'], 'city_id' => $data['city_id'], 'area_id' => $data['area_id'] ?? null, 'title' => $data['title'], 'slug' => $slug, 'price' => $data['price'] ?? null, 'is_negotiable' => $request->boolean('is_negotiable'), 'condition' => $data['condition'], 'description' => $data['description'], 'contact_phone' => $data['contact_phone'], 'status' => 'pending', 'is_featured' => false, 'category_values' => $request->input('category_values', [])]);
+        if ($request->hasFile('images')) {
+            foreach (array_slice($request->file('images'), 0, 6) as $i => $file) {
+                $path = $file->store('ads', 'public');
+                AdImage::create(['ad_id' => $ad->id, 'path' => $path, 'sort_order' => $i]);
+            }
+        }
+        return redirect()->route('seller.ads')->with('status', 'Ad submitted for review.');
+    }
+    public function markSold(Ad $ad): RedirectResponse
+    {
+        abort_unless($ad->user_id === Auth::id(), 403);
+        $ad->update(['status' => 'sold']);
+        return back()->with('status', 'Marked as sold.');
+    }
+    public function destroy(Ad $ad): RedirectResponse
+    {
+        abort_unless($ad->user_id === Auth::id(), 403);
+        $ad->delete();
+        return back()->with('status', 'Ad deleted.');
+    }
+
+    public function edit(Ad $ad): View {
+        abort_unless($ad->user_id === Auth::id(), 403);
+        $cities = City::where('is_active', true)->orderBy('sort_order')->get();
+        $areas = Area::where('is_active', true)->orderBy('name')->get();
+        $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
+        $fields = CategoryField::where('category_id', $ad->category_id)->get();
+        return view('seller.edit', compact('ad', 'cities', 'areas', 'categories', 'fields'));
+    }
+    public function update(Request $request, Ad $ad): RedirectResponse {
+        abort_unless($ad->user_id === Auth::id(), 403);
+        $data = $request->validate(['title' => ['required', 'string', 'max:200'], 'category_id' => ['required', 'exists:categories,id'], 'city_id' => ['required', 'exists:cities,id'], 'area_id' => ['nullable', 'exists:areas,id'], 'price' => ['nullable', 'numeric', 'min:0'], 'condition' => ['required', 'in:new,used'], 'contact_phone' => ['required', 'string', 'max:30'], 'description' => ['required', 'string', 'max:5000'], 'category_values' => ['nullable', 'array']]);
+        $ad->update(['category_id' => $data['category_id'], 'city_id' => $data['city_id'], 'area_id' => $data['area_id'] ?? null, 'title' => $data['title'], 'price' => $data['price'] ?? null, 'is_negotiable' => $request->boolean('is_negotiable'), 'condition' => $data['condition'], 'description' => $data['description'], 'contact_phone' => $data['contact_phone'], 'category_values' => $request->input('category_values', [])]);
+        if ($request->hasFile('images')) {
+            $start = (int) $ad->images()->max('sort_order') + 1;
+            foreach (array_slice($request->file('images'), 0, 6) as $i => $file) {
+                $path = $file->store('ads', 'public');
+                AdImage::create(['ad_id' => $ad->id, 'path' => $path, 'sort_order' => $start + $i]);
+            }
+        }
+        return redirect()->route('seller.ads')->with('status', 'Ad updated.');
+    }
+    public function toggleFavorite(Ad $ad): RedirectResponse {
+        $fav = Favorite::where('user_id', Auth::id())->where('ad_id', $ad->id)->first();
+        if ($fav) { $fav->delete(); $msg = 'Removed from saved ads.'; }
+        else { Favorite::create(['user_id' => Auth::id(), 'ad_id' => $ad->id]); $msg = 'Saved to favorites.'; }
+        return back()->with('status', $msg);
+    }
+    public function savedAds(): View {
+        $ads = Ad::with(['city', 'category', 'images'])->whereHas('favorites', fn ($q) => $q->where('user_id', Auth::id()))->latest()->paginate(15);
+        return view('seller.saved', compact('ads'));
+    }
+}

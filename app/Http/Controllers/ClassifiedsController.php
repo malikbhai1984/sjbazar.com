@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Ad;
+use App\Models\Category;
+use App\Models\City;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
+
+class ClassifiedsController extends Controller
+{
+    public function index(Request $request): View
+    {
+        $query = Ad::query()->with(['city', 'area', 'category', 'images'])->where('status', 'active');
+        if ($citySlug = $request->string('city')->toString()) { $query->whereHas('city', fn ($q) => $q->where('slug', $citySlug)); }
+        if ($catSlug = $request->string('category')->toString()) { $query->whereHas('category', fn ($q) => $q->where('slug', $catSlug)); }
+        if ($cond = $request->string('condition')->toString()) { if (in_array($cond, ['new', 'used'], true)) { $query->where('condition', $cond); } }
+        if ($search = trim($request->string('q')->toString())) { $query->where(fn ($q) => $q->where('title', 'like', '%'.$search.'%')->orWhere('description', 'like', '%'.$search.'%')); }
+        $ads = $query->orderByDesc('is_featured')->latest()->paginate(18)->withQueryString();
+        $cities = City::where('is_active', true)->orderBy('sort_order')->get();
+        $categories = Category::whereNull('parent_id')->where('is_active', true)->orderBy('sort_order')->get();
+        return view('classifieds.index', compact('ads', 'cities', 'categories'));
+    }
+    public function show(string $slug): View
+    {
+        $ad = Ad::with(['user', 'city', 'area', 'category', 'images'])->where('slug', $slug)->where('status', 'active')->firstOrFail();
+        $related = Ad::with(['city', 'images'])->where('status', 'active')->where('id', '!=', $ad->id)->where('category_id', $ad->category_id)->latest()->limit(4)->get();
+        return view('classifieds.show', compact('ad', 'related'));
+    }
+}
