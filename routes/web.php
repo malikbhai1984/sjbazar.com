@@ -45,3 +45,8 @@ Route::middleware('auth')->group(function () {
     Route::post('/ads/{ad}/favorite', [SellerAdController::class, 'toggleFavorite'])->name('ads.favorite');
     Route::get('/saved-ads', [SellerAdController::class, 'savedAds'])->name('seller.saved');
 });
+
+Route::middleware('guest')->whereIn('provider', ['google', 'facebook'])->group(function () {
+    Route::get('/auth/{provider}', [\App\Http\Controllers\SocialController::class, 'redirect'])->name('social.redirect');
+    Route::get('/auth/{provider}/callback', [\App\Http\Controllers\SocialController::class, 'callback']);
+});

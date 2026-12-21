@@ -18,7 +18,6 @@
 @else
 <a href="{{ route("login") }}" class="text-slate-700 hover:text-emerald-700" onclick="openOlxAuthModal();return false;">Login</a>
 <a href="{{ route("register") }}" class="text-slate-700 hover:text-emerald-700">Register</a>
-@guest<a href="{{ route('seller.create') }}" class="bg-emerald-700 text-white px-3 py-1.5 rounded font-medium">Post Ad</a>@endguest
 @auth<a href="{{ route('seller.create') }}" class="bg-emerald-700 text-white px-3 py-1.5 rounded font-medium">Post Ad</a>@endauth
 @endauth
 
