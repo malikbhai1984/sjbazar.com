@@ -25,9 +25,9 @@ class AdsTable
                 TextColumn::make('price')->money('PKR', locale: 'en_PK')->sortable(),
                 TextColumn::make('status')->badge()->color(fn (string $state): string => match ($state) { 'active' => 'success', 'pending' => 'warning', 'sold' => 'info', 'rejected' => 'danger', default => 'gray' })->sortable(),
                 IconColumn::make('is_featured')->boolean()->sortable(),
-                TextColumn::make('user.name')->label('Seller')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('contact_phone')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('created_at')->dateTime()->sortable()->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('user.name')->label('Seller'),
+                TextColumn::make('contact_phone'),
+                TextColumn::make('created_at')->dateTime()->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([

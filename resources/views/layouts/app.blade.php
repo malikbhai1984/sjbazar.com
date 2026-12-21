@@ -13,12 +13,12 @@
 <nav class="flex items-center gap-3 text-sm">
 @auth
 <a href="{{ route("seller.ads") }}" class="text-slate-700 hover:text-emerald-700">My Ads</a>
-<a href="{{ route("seller.create") }}" class="bg-emerald-700 text-white px-3 py-1.5 rounded font-medium">Post Ad</a>
+@auth<a href="{{ route('seller.create') }}" class="bg-emerald-700 text-white px-3 py-1.5 rounded font-medium">Post Ad</a>@endauth
 <form method="POST" action="{{ route("logout") }}" class="inline">@csrf<button class="text-slate-500 hover:text-slate-900">Logout</button></form>
 @else
 <a href="{{ route("login") }}" class="text-slate-700 hover:text-emerald-700" onclick="openOlxAuthModal();return false;">Login</a>
 <a href="{{ route("register") }}" class="text-slate-700 hover:text-emerald-700">Register</a>
-<a href="{{ route("seller.create") }}" class="bg-emerald-700 text-white px-3 py-1.5 rounded font-medium">Post Ad</a>
+@auth<a href="{{ route('seller.create') }}" class="bg-emerald-700 text-white px-3 py-1.5 rounded font-medium">Post Ad</a>@endauth
 @endauth
 
 </nav>
