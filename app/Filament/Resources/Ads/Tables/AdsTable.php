@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Ads\Tables;
 
+use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -34,7 +35,15 @@ class AdsTable
                 SelectFilter::make('city_id')->relationship('city', 'name')->label('City'),
                 TernaryFilter::make('is_featured')->label('Featured'),
             ])
-            ->recordActions([EditAction::make()])
+            ->recordActions([
+                Action::make('approve')
+                    ->label('Approve')
+                    ->icon('heroicon-o-check-circle')
+                    ->color('success')
+                    ->visible(fn ($record): bool => $record->status !== 'active')
+                    ->action(fn ($record) => $record->update(['status' => 'active'])),
+                EditAction::make(),
+            ])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
     }
 }

@@ -5,7 +5,7 @@
   <a href="{{ route('home') }}" class="text-sm text-emerald-700 in-cline-block mb-3">&llarr; Back to ads</a>
   <h1 class="text-2xl font-bold">{{ $ad->title }}</h1>
   <div class="text-xl semibold text-emerald-800 mt-1">{{ $ad->price ? 'PKR ' . number_format($ad->price) : 'Call for Price' }}</div>
-  <div class="text-sm text-slate-500 mt-1">{{ $ad->city?->name }} µ {{ $ad->category?->name }} µ {{ ucfirst($ad->condition) }}</div>
+  <div class="text-sm text-slate-500 mt-1">{{ $ad->city?->name }} &middot; {{ $ad->category?->name }} &middot; {{ ucfirst($ad->condition) }}</div>
   <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 my-4">
     @foreach($ad->images as $img)
       <img src="{{ asset('storage/' . $img->path) }}" alt="{{ $ad->title }}" class="rounded border h-40 w-full object-cover">
