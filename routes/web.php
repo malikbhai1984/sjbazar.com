@@ -25,9 +25,9 @@ Route::get('/ads/{slug}', [ClassifiedsController::class, 'show'])->name('ads.sho
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [SellerAdController::class, 'showLogin'])->name('login');
-    Route::post('/login', [SellerAdController::class, 'login']);
+    Route::post('/login', [SellerAdController::class, 'login'])->middleware('throttle:5,1');
     Route::get('/register', [SellerAdController::class, 'showRegister'])->name('register');
-    Route::post('/register', [SellerAdController::class, 'register']);
+    Route::post('/register', [SellerAdController::class, 'register'])->middleware('throttle:5,1');
 });
 
 Route::middleware('auth')->group(function () {

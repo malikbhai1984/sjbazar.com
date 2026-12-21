@@ -26,9 +26,7 @@
 <input type="number" name="price" value="{{ old("price", $ad->price) }}" placeholder="Price in PKR" class="border rounded px-3 py-2">
 <input type="text" name="contact_phone" value="{{ old("contact_phone", $ad->contact_phone) }}" required class="border rounded px-3 py-2">
 </div>
-@foreach($fields as $f)
-<div><label class="block text-xs font-medium text-slate-600 mb-1">{{ $f->label ?? $f->name }}</label><input type="text" name="category_values[{{ $f->name }}]" value="{{ old("category_values.".$f->name, data_get($ad->category_values, $f->name)) }}" class="w-full border rounded px-3 py-2"></div>
-@endforeach
+@include("partials.category-fields")
 <textarea name="description" rows="5" required class="w-full border rounded px-3 py-2">{{ old("description", $ad->description) }}</textarea>
 <div><label class="block text-sm font-medium mb-1">Add Photos</label><input type="file" name="images[]" accept="image/*" multiple class="w-full border rounded px-3 py-2"></div>
 <button class="bg-emerald-700 text-white px-6 py-2.5 rounded font-medium">Save Changes</button>

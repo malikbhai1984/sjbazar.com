@@ -60,7 +60,7 @@ class SellerAdController extends Controller
         $data = $request->validate(['title' => ['required', 'string', 'max:200'], 'category_id' => ['required', 'exists:categories,id'], 'city_id' => ['required', 'exists:cities,id'], 'area_id' => ['nullable', 'exists:areas,id'], 'price' => ['nullable', 'numeric', 'min:0'], 'condition' => ['required', 'in:new,used'], 'contact_phone' => ['required', 'string', 'max:30'], 'description' => ['required', 'string', 'max:5000'], 'is_negotiable' => ['nullable'], 'images.*' => ['nullable', 'image', 'max:4096']]);
         $baseSlug = Str::slug($data['title']) ?: 'ad';
         $slug = $baseSlug . '-' . Str::lower(Str::random(6));
-        $ad = Ad::create(['user_id' => Auth::id(), 'category_id' => $data['category_id'], 'city_id' => $data['city_id'], 'area_id' => $data['area_id'] ?? null, 'title' => $data['title'], 'slug' => $slug, 'price' => $data['price'] ?? null, 'is_negotiable' => $request->boolean('is_negotiable'), 'condition' => $data['condition'], 'description' => $data['description'], 'contact_phone' => $data['contact_phone'], 'status' => 'pending', 'is_featured' => false, 'category_values' => $request->input('category_values', [])]);
+        $ad = Ad::create(['user_id' => Auth::id(), 'category_id' => $data['category_id'], 'city_id' => $data['city_id'], 'area_id' => $data['area_id'] ?? null, 'title' => $data['title'], 'slug' => $slug, 'price' => $data['price'] ?? null, 'is_negotiable' => $request->boolean('is_negotiable'), 'condition' => $data['condition'], 'description' => $data['description'], 'contact_phone' => $data['contact_phone'], 'status' => 'pending', 'is_featured' => false, 'category_values' => $this->categoryValues($request, (int) $data['category_id'])]);
         if ($request->hasFile('images')) {
             foreach (array_slice($request->file('images'), 0, 6) as $i => $file) {
                 $path = $file->store('ads', 'public');
@@ -69,6 +69,16 @@ class SellerAdController extends Controller
         }
         return redirect()->route('seller.ads')->with('status', 'Ad submitted for review.');
     }
+    private function categoryValues(Request $request, int $categoryId): array
+    {
+        $names = CategoryField::where('category_id', $categoryId)->pluck('name')->all();
+        $input = $request->input('category_values', []);
+        return collect(is_array($input) ? $input : [])
+            ->only($names)
+            ->filter(fn ($v) => is_string($v) && $v !== '' && mb_strlen($v) <= 255)
+            ->all();
+    }
+
     public function markSold(Ad $ad): RedirectResponse
     {
         abort_unless($ad->user_id === Auth::id(), 403);
@@ -87,21 +97,22 @@ class SellerAdController extends Controller
         $cities = City::where('is_active', true)->orderBy('sort_order')->get();
         $areas = Area::where('is_active', true)->orderBy('name')->get();
         $categories = Category::where('is_active', true)->orderBy('sort_order')->get();
-        $fields = CategoryField::where('category_id', $ad->category_id)->get();
+        $fields = CategoryField::orderBy('sort_order')->orderBy('id')->get();
         return view('seller.edit', compact('ad', 'cities', 'areas', 'categories', 'fields'));
     }
     public function update(Request $request, Ad $ad): RedirectResponse {
         abort_unless($ad->user_id === Auth::id(), 403);
         $data = $request->validate(['title' => ['required', 'string', 'max:200'], 'category_id' => ['required', 'exists:categories,id'], 'city_id' => ['required', 'exists:cities,id'], 'area_id' => ['nullable', 'exists:areas,id'], 'price' => ['nullable', 'numeric', 'min:0'], 'condition' => ['required', 'in:new,used'], 'contact_phone' => ['required', 'string', 'max:30'], 'description' => ['required', 'string', 'max:5000'], 'category_values' => ['nullable', 'array']]);
-        $ad->update(['category_id' => $data['category_id'], 'city_id' => $data['city_id'], 'area_id' => $data['area_id'] ?? null, 'title' => $data['title'], 'price' => $data['price'] ?? null, 'is_negotiable' => $request->boolean('is_negotiable'), 'condition' => $data['condition'], 'description' => $data['description'], 'contact_phone' => $data['contact_phone'], 'category_values' => $request->input('category_values', [])]);
+        $ad->update(['status' => 'pending', 'category_id' => $data['category_id'], 'city_id' => $data['city_id'], 'area_id' => $data['area_id'] ?? null, 'title' => $data['title'], 'price' => $data['price'] ?? null, 'is_negotiable' => $request->boolean('is_negotiable'), 'condition' => $data['condition'], 'description' => $data['description'], 'contact_phone' => $data['contact_phone'], 'category_values' => $this->categoryValues($request, (int) $data['category_id'])]);
         if ($request->hasFile('images')) {
+            $left = max(0, 6 - $ad->images()->count());
             $start = (int) $ad->images()->max('sort_order') + 1;
-            foreach (array_slice($request->file('images'), 0, 6) as $i => $file) {
+            foreach (array_slice($request->file('images'), 0, $left) as $i => $file) {
                 $path = $file->store('ads', 'public');
                 AdImage::create(['ad_id' => $ad->id, 'path' => $path, 'sort_order' => $start + $i]);
             }
         }
-        return redirect()->route('seller.ads')->with('status', 'Ad updated.');
+        return redirect()->route('seller.ads')->with('status', 'Ad updated and sent for review.');
     }
     public function toggleFavorite(Ad $ad): RedirectResponse {
         $fav = Favorite::where('user_id', Auth::id())->where('ad_id', $ad->id)->first();
