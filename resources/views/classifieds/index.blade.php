@@ -1,6 +1,18 @@
 @extends('layouts.app')
 @section('title', 'sjbazar — Buy & Sell in Pakistan')
 @section('content')
+@php $home = \App\Support\Home::get(); @endphp
+<style>.ad-grid{grid-template-columns:repeat({{ (int) $home['mobile'] }},minmax(0,1fr))!important}@media(min-width:1024px){.ad-grid{grid-template-columns:repeat({{ (int) $home['ads'] }},minmax(0,1fr))!important}}</style>
+@foreach($home['sections'] as $sec)
+@continue(! $sec['show'])
+@if($sec['key'] === 'banner' && ($home['title'] || $home['banner']))
+<div class="mb-6 text-center">
+  @if($home['banner'])<img src="{{ asset('storage/'.$home['banner']) }}" alt="" class="w-full rounded-lg mb-2">@endif
+  @if($home['title'])<h1 class="text-2xl font-bold">{{ $home['title'] }}</h1>@endif
+</div>
+@elseif($sec['key'] === 'categories')
+<div class="mb-6">@include('partials.olx-category-bar')</div>
+@elseif($sec['key'] === 'search')
 <form method="GET" class="bg-white p-4 rounded-lg shadow-sm border mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
   <input type="text" name="q" value="{{ request('q') }}" placeholder="Search mobiles, cars..." class="border rounded px-3 py-2">
   <select name="city" class="border rounded px-3 py-2">
@@ -22,7 +34,8 @@
 </select>
   <button class="bg-emerald-700 text-white rounded px-4 py-2 font-medium">Search</button>
 </form>
-
+@elseif($sec['key'] === 'ads')
+<div class="mb-6">
 <div class="ad-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 @forelse($ads as $ad)
   <a href="{{ route('ads.show', $ad->slug) }}" class="bg-white border rounded-lg overflow-hidden hover:shadow-md">
@@ -46,4 +59,7 @@
 </div>
 
 <div class="mt-6">{{ $ads->links() }}</div>
+</div>
+@endif
+@endforeach
 @endsection

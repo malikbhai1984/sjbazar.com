@@ -24,7 +24,9 @@
 </nav>
 </div>
 </header>
+@unless(request()->routeIs('home'))
 @include('partials.olx-category-bar')
+@endunless
 
         <main class="max-w-6xl mx-auto px-4 py-6">
 @if(session("status"))<div class="mb-4 p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">{{ session("status") }}</div>@endif
