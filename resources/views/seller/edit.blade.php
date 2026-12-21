@@ -6,7 +6,16 @@
 <h1 class="text-2xl font-bold">Edit Ad</h1>
 <input type="text" name="title" value="{{ old("title", $ad->title) }}" required class="w-full border rounded px-3 py-2">
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-<select name="category_id" required class="border rounded px-3 py-2">@foreach($categories as $cat)<option value="{{ $cat->id }}" @selected(old("category_id", $ad->category_id)==$cat->id)>{{ $cat->name }}</option>@endforeach</select>
+<select name="category_id" required class="border rounded px-3 py-2">
+  @foreach($navCategories as $parent)
+    <optgroup label="{{ $parent->name }}">
+      <option value="{{ $parent->id }}" @selected(old('category_id', $ad->category_id)==$parent->id)>All in {{ $parent->name }}</option>
+      @foreach($parent->children as $child)
+        <option value="{{ $child->id }}" @selected(old('category_id', $ad->category_id)==$child->id)>{{ $child->name }}</option>
+      @endforeach
+    </optgroup>
+  @endforeach
+</select>
 <select name="city_id" required class="border rounded px-3 py-2">@foreach($cities as $city)<option value="{{ $city->id }}" @selected(old("city_id", $ad->city_id)==$city->id)>{{ $city->name }}</option>@endforeach</select>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

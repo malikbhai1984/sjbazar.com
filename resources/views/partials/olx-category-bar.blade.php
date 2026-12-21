@@ -1,0 +1,3 @@
+@if(!empty($navCategories) && $navCategories->count())
+<div class="border-b border-slate-200 bg-white"><div class="max-w-7xl mx-auto px-4 py-3 flex items-start gap-4 overflow-x-auto">@foreach($navCategories as $cat)<a href="{{ route('home', ['category' => $cat->slug]) }}" class="group flex flex-col items-center shrink-0 w-24 text-center"><div class="w-14 h-14 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden mb-1.5 ring-1 ring-slate-200"><img src="{{ asset('images/categories/' . $cat->slug . '.png') }}" alt="{{ $cat->name }}" onerror="this.style.display='none'" class="w-11 h-11 object-contain"></div><span class="text-[11px] font-semibold text-slate-800 leading-tight">{{ $cat->name }}</span></a>@endforeach</div></div>
+@endif

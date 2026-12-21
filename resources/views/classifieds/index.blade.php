@@ -9,12 +9,17 @@
       <option value="{{ $c->slug }}" @selected(request('city') === $c->slug)>{{ $c->name }}</option>
     @endforeach
   </select>
-  <select name="category" class="border rounded px-3 py-2">
-    <option value="">All Categories</option>
-    @foreach($categories as $cat)
-      <option value="{{ $cat->slug }}" @selected(request('category') === $cat->slug)>{{ $cat->name }}</option>
-    @endforeach
-  </select>
+  <select name="category" class="border rounded px-3 py-2 text-sm">
+  <option value="">All Categories</option>
+  @foreach($navCategories as $parent)
+    <optgroup label="{{ $parent->name }}">
+      <option value="{{ $parent->slug }}" @selected(request('category')==$parent->slug)>All in {{ $parent->name }}</option>
+      @foreach($parent->children as $child)
+        <option value="{{ $child->slug }}" @selected(request('category')==$child->slug)>{{ $child->name }}</option>
+      @endforeach
+    </optgroup>
+  @endforeach
+</select>
   <button class="bg-emerald-700 text-white rounded px-4 py-2 font-medium">Search</button>
 </form>
 
