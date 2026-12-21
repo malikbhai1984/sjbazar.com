@@ -45,6 +45,8 @@ class CategoriesTable
             ])
             ->recordActions([
                 EditAction::make(),
+                \Filament\Actions\DeleteAction::make()
+                    ->hidden(fn ($record): bool => $record->ads()->exists() || $record->children()->exists()),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
