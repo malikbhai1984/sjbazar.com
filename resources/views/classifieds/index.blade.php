@@ -23,7 +23,7 @@
   <button class="bg-emerald-700 text-white rounded px-4 py-2 font-medium">Search</button>
 </form>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+<div class="ad-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 @forelse($ads as $ad)
   <a href="{{ route('ads.show', $ad->slug) }}" class="bg-white border rounded-lg overflow-hidden hover:shadow-md">
     @php $img = $ad->images->first()?->path; @endphp
