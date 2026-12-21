@@ -50,3 +50,22 @@ Route::middleware('guest')->whereIn('provider', ['google', 'facebook'])->group(f
     Route::get('/auth/{provider}', [\App\Http\Controllers\SocialController::class, 'redirect'])->name('social.redirect');
     Route::get('/auth/{provider}/callback', [\App\Http\Controllers\SocialController::class, 'callback']);
 });
+Route::get('/c/{category:slug}', function (\App\Models\Category $category) {
+    $ids = $category->children()->pluck('id')->push($category->id);
+    $base = \App\Models\Ad::where('status', 'active')->whereIn('category_id', $ids);
+    $counts = (clone $base)->selectRaw('city_id, count(*) as total')->groupBy('city_id')->pluck('total', 'city_id');
+    $sort = ['low' => ['price', 'asc'], 'high' => ['price', 'desc']][request('sort')] ?? ['created_at', 'desc'];
+    $ads = $base->with(['city', 'images'])
+        ->when((int) request('city'), fn ($q, $v) => $q->where('city_id', $v))
+        ->when((int) request('min'), fn ($q, $v) => $q->where('price', '>=', $v))
+        ->when((int) request('max'), fn ($q, $v) => $q->where('price', '<=', $v))
+        ->orderBy(...$sort)->paginate(18)->withQueryString();
+    $parent = $category->parent ?? $category;
+    $cities = \App\Models\City::whereIn('id', $counts->keys())->orderBy('name')->get();
+    return view('classifieds.category', compact('category', 'parent', 'ads', 'cities', 'counts'));
+})->name('category');
+
+Route::view('/about', 'page', ['title' => 'About Us', 'body' => 'sjbazar Pakistan ki online classified ads website hai.'])->name('about');
+Route::view('/contact', 'page', ['title' => 'Contact Us', 'body' => 'Rabtay ki maloomat jald yahan di jayen gi.'])->name('contact');
+Route::view('/terms', 'page', ['title' => 'Terms of Use', 'body' => 'Sirf sachi aur qanooni ads post karen. Ghalat ad hata di jayegi.'])->name('terms');
+Route::view('/privacy', 'page', ['title' => 'Privacy Policy', 'body' => 'Hum aap ka naam, email aur ad ki maloomat account aur ads chalane ke liye rakhte hain. Ad par diya gaya phone number sab ko nazar aata hai.'])->name('privacy');

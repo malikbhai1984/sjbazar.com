@@ -34,5 +34,6 @@
 @yield("content")
 </main>
 @include('partials.olx-auth-modal')
+@include('partials.footer')
 </body>
 </html>
