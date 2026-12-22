@@ -6,7 +6,7 @@
 <h1 class="text-2xl font-bold">Post an Ad</h1>
 <input type="text" name="title" value="{{ old("title") }}" placeholder="Ad Title (e.g. iPhone 15 Pro 256GB)" required class="w-full border rounded px-3 py-2">
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-<select name="category_id" required class="border rounded px-3 py-2">
+<select name="category_id" class="border rounded px-3 py-2">
   <option value="">Select Category</option>
   @foreach($navCategories as $parent)
     <optgroup label="{{ $parent->name }}">
@@ -17,6 +17,13 @@
     </optgroup>
   @endforeach
 </select>
+<details class="sm:col-span-2 rounded border bg-slate-50 p-3 text-sm">
+  <summary class="cursor-pointer font-medium text-emerald-700">Apni category nahi mili? Nayi category ya sub category banayen</summary>
+  <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+    <select name="new_parent" class="border rounded px-3 py-2"><option value="">Nayi main category</option>@foreach($navCategories as $p)<option value="{{ $p->id }}" @selected(old('new_parent')==$p->id)>{{ $p->name }} ke andar sub category</option>@endforeach</select>
+    <input type="text" name="new_category" value="{{ old('new_category') }}" maxlength="60" placeholder="Nayi category ka naam" class="border rounded px-3 py-2">
+  </div>
+</details>
 <select id="city_id" name="city_id" required class="border rounded px-3 py-2"><option value="">Select City</option>@foreach($cities as $city)<option value="{{ $city->id }}" @selected(old("city_id")==$city->id)>{{ $city->name }}</option>@endforeach</select>
 </div>
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

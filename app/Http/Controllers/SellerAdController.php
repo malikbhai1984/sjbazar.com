@@ -57,6 +57,21 @@ class SellerAdController extends Controller
     }
     public function store(Request $request): RedirectResponse
     {
+        if ($name = trim((string) $request->input('new_category'))) {
+            $request->validate(['new_category' => ['string', 'min:2', 'max:60'], 'new_parent' => ['nullable', 'exists:categories,id']]);
+            $limit = 'newcat:'.Auth::id();
+            if (\Illuminate\Support\Facades\RateLimiter::tooManyAttempts($limit, 5)) {
+                return back()->withInput()->withErrors(['new_category' => 'Bohat zyada nayi categories. Baad mein koshish karen.']);
+            }
+            \Illuminate\Support\Facades\RateLimiter::hit($limit, 3600);
+            $parent = $request->filled('new_parent') ? Category::whereNull('parent_id')->find($request->input('new_parent')) : null;
+            $slug = \Illuminate\Support\Str::slug(($parent ? $parent->name.'-' : '').$name) ?: 'cat-'.\Illuminate\Support\Str::lower(\Illuminate\Support\Str::random(6));
+            $category = Category::firstOrCreate(['slug' => $slug], [
+                'name' => $name, 'parent_id' => $parent?->id, 'is_active' => true,
+                'sort_order' => (int) Category::where('parent_id', $parent?->id)->max('sort_order') + 1,
+            ]);
+            $request->merge(['category_id' => $category->id]);
+        }
         $data = $request->validate(['title' => ['required', 'string', 'max:200'], 'category_id' => ['required', 'exists:categories,id'], 'city_id' => ['required', 'exists:cities,id'], 'area_id' => ['nullable', 'exists:areas,id'], 'price' => ['nullable', 'numeric', 'min:0'], 'condition' => ['required', 'in:new,used'], 'contact_phone' => ['required', 'string', 'max:30'], 'description' => ['required', 'string', 'max:5000'], 'is_negotiable' => ['nullable'], 'images.*' => ['nullable', 'image', 'max:4096']]);
         $baseSlug = Str::slug($data['title']) ?: 'ad';
         $slug = $baseSlug . '-' . Str::lower(Str::random(6));
