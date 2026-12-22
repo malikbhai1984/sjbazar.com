@@ -12,7 +12,7 @@
       @csrf
       <label class="block text-sm font-medium text-slate-700">Email<input type="email" name="email" value="{{ old('email') }}" required class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"></label>
       <label class="block text-sm font-medium text-slate-700">Password<input type="password" name="password" required class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"></label>
-      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember"> Remember me</label>
+      <div class="flex items-center justify-between text-sm"><label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember"> Remember me</label><a class="font-semibold text-emerald-700" href="{{ route('password.request') }}">Password bhool gaye?</a></div>
       <button class="w-full rounded-lg bg-emerald-700 py-3 font-semibold text-white hover:bg-emerald-800">Login</button>
     </form>
     @if(Route::has('social.redirect'))
