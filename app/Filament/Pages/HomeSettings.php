@@ -137,6 +137,9 @@ abstract class HomeSettings extends Page
                 TextInput::make('footer_text')->label('Sab se neeche ki line')->placeholder('© 2026 sjbazar')->maxLength(150),
             ]),
             'header' => $box('Header ki har cheez', [
+                ColorPicker::make('bar_bg')->label('Header (patti) ka rang'),
+                \Filament\Forms\Components\Select::make('bar_h')->label('Header ki unchai (height)')->options([44 => 'Patli', 64 => 'Darmiyani', 88 => 'Moti', 120 => 'Bohat moti']),
+                \Filament\Forms\Components\Select::make('bar_w')->label('Header ke andar ki chaurai (width)')->options(['900px' => 'Tang', '1200px' => 'Darmiyani', '1500px' => 'Chauri', '100%' => 'Poori screen'])->columnSpanFull(),
                 Repeater::make('bar')->hiddenLabel()->columnSpanFull()->columns(3)->reorderable()->collapsible()->collapsed()->addActionLabel('+ Nayi cheez')
                     ->itemLabel(fn (array $state): string => ($state['label'] ?? '') ?: ($state['type'] ?? 'Nayi cheez'))
                     ->schema([
