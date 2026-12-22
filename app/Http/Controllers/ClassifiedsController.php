@@ -14,7 +14,7 @@ class ClassifiedsController extends Controller
     {
         $query = Ad::query()->with(['city', 'area', 'category', 'images'])->where('status', 'active');
         if ($citySlug = $request->string('city')->toString()) { $query->whereHas('city', fn ($q) => $q->where('slug', $citySlug)); }
-        if ($catSlug = $request->string('category')->toString()) { $query->whereHas('category', fn ($q) => $q->where('slug', $catSlug)); }
+        if ($catSlug = $request->string('category')->toString()) { $query->whereHas('category', fn ($q) => $q->where('slug', $catSlug)->orWhereHas('parent', fn ($p) => $p->where('slug', $catSlug))); }
         if ($cond = $request->string('condition')->toString()) { if (in_array($cond, ['new', 'used'], true)) { $query->where('condition', $cond); } }
         if ($search = trim($request->string('q')->toString())) { $query->where(fn ($q) => $q->where('title', 'like', '%'.$search.'%')->orWhere('description', 'like', '%'.$search.'%')); }
         $ads = $query->orderByDesc('is_featured')->latest()->paginate((int) \App\Support\Home::get()['per_page'])->withQueryString();
