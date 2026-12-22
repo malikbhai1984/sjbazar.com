@@ -96,7 +96,7 @@ abstract class HomeSettings extends Page
                 FileUpload::make('banner')->label('Banner image')->disk('public')->directory('home')->image()->maxSize(2048)->columnSpanFull(),
             ]),
             'catsize' => $box('Categories', [
-                $num('cats', 'Ek line mein (computer)', 2, 10)->required(),
+                $num('side_w', 'Home side bar ki chaurai', 180, 360, 'px')->placeholder('250'),
                 $num('icon', 'Image ka size', 32, 120, 'px')->required(),
             ]),
             'approve' => $box('Nayi ads ki manzoori', [

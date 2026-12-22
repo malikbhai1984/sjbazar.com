@@ -4,8 +4,12 @@
 @php $home = \App\Support\Home::get(); @endphp
 <style>.ad-grid{grid-template-columns:repeat({{ (int) $home['mobile'] }},minmax(0,1fr))!important}@media(min-width:1024px){.ad-grid{grid-template-columns:repeat({{ (int) $home['ads'] }},minmax(0,1fr))!important}}</style>
 <style>.home-banner{height:{{ (int) $home['banner_h'] }}px}.cat-grid .w-14{width:{{ (int) $home['icon'] }}px;height:{{ (int) $home['icon'] }}px}.cat-grid .w-11{width:80%;height:80%}.ad-grid .h-44{height:{{ (int) $home['ad_h'] }}px}@media(min-width:640px) and (max-width:1023px){.ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:1023px){.home-sec{width:100%!important}}</style>
+@php $side = collect($home['sections'])->firstWhere('key', 'categories')['show'] ?? true; @endphp
+<div class="home-wrap">
+@if($side)@include('partials.home-side')@endif
+<div class="home-main">
 @foreach($home['sections'] as $sec)
-@continue(! $sec['show'])
+@continue(! $sec['show'] || $sec['key'] === 'categories')
 <div class="home-sec mx-auto" style="width:{{ (int)($sec['width'] ?? 100) }}%;margin-bottom:{{ (int)($sec['space'] ?? 0) }}px">
 @if($sec['key'] === 'banner' && ($home['title'] || $home['banner']))
 <div class="relative mb-6 overflow-hidden rounded-2xl bg-emerald-700">
@@ -66,4 +70,6 @@
 @endif
 </div>
 @endforeach
+</div>
+</div>
 @endsection
