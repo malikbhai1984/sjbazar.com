@@ -41,6 +41,17 @@ abstract class HomeSettings extends Page
         $box = fn (string $title, array $fields) => \Filament\Schemas\Components\Section::make($title)->schema($fields)->columns(2)->collapsible();
 
         $all = [
+            'design' => $box('Design', [
+                \Filament\Forms\Components\Select::make('fit')->label('Image box mein kaise aaye')->options(['contain' => 'Poori image nazar aaye', 'cover' => 'Box poora bhar jaye (kinare kat sakte hain)']),
+                $num('radius', 'Card ke kone', 0, 30, 'px'),
+                $num('font', 'Likhai ka size', 13, 20, 'px'),
+                $num('wide', 'Page ki chaurai', 900, 1600, 'px'),
+                ColorPicker::make('page_bg')->label('Page ka background'),
+                ColorPicker::make('card_bg')->label('Card ka rang'),
+                ColorPicker::make('price_color')->label('Qeemat ka rang'),
+                ColorPicker::make('accent')->label('Button ka rang'),
+                TextInput::make('hero')->label('Search ke upar ki heading')->maxLength(80),
+            ]),
             'categories' => $box('Categories (image lagayen, naam badlen, upar neeche karen, nayi banayen, hatayen)', [
                 Repeater::make('cat_list')->hiddenLabel()->columnSpanFull()->columns(3)
                     ->schema([
