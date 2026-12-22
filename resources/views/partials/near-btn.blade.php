@@ -1,0 +1,1 @@
+<button type="button" class="font-bold text-sm" onclick="if(!navigator.geolocation){alert('Location support nahi');return}navigator.geolocation.getCurrentPosition(p=>location.href='{{ url('/near-me') }}?lat='+p.coords.latitude.toFixed(3)+'&lng='+p.coords.longitude.toFixed(3),()=>alert('Location ki ijazat dein'))">&#128205; Near me</button>

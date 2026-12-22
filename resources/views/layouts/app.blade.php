@@ -20,6 +20,7 @@
 @if($hm['menu_cats'])<button type="button" onclick="document.body.classList.add('side-open')" class="font-bold">&#9776; Categories</button>@endif
 @foreach($hm['menu'] as $m)@if($m['show'] ?? true)<a href="{{ \App\Support\Home::url($m['url'] ?? '') }}" class="font-medium hover:text-emerald-700">{{ $m['label'] ?? '' }}</a>@endif @endforeach
 </div>
+@include('partials.near-btn')
 <nav class="flex flex-wrap items-center gap-2 text-sm sm:gap-3">
 @auth
 <a href="{{ route("seller.ads") }}" class="text-slate-700 hover:text-emerald-700">My Ads</a>

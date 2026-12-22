@@ -2,7 +2,8 @@
 @section("title", "Edit Ad — sjbazar")
 @section("content")
 <form method="POST" action="{{ route("seller.update", $ad) }}" enctype="multipart/form-data" class="max-w-2xl mx-auto bg-white border rounded-lg p-6 space-y-4">
-@csrf @method("PUT")
+@csrf
+@include('partials.gps') @method("PUT")
 <h1 class="text-2xl font-bold">Edit Ad</h1>
 <input type="text" name="title" value="{{ old("title", $ad->title) }}" required class="w-full border rounded px-3 py-2">
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">

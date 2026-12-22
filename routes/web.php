@@ -69,3 +69,19 @@ Route::view('/about', 'page', ['title' => 'About Us', 'body' => 'sjbazar Pakista
 Route::view('/contact', 'page', ['title' => 'Contact Us', 'body' => 'Rabtay ki maloomat jald yahan di jayen gi.'])->name('contact');
 Route::view('/terms', 'page', ['title' => 'Terms of Use', 'body' => 'Sirf sachi aur qanooni ads post karen. Ghalat ad hata di jayegi.'])->name('terms');
 Route::view('/privacy', 'page', ['title' => 'Privacy Policy', 'body' => 'Hum aap ka naam, email aur ad ki maloomat account aur ads chalane ke liye rakhte hain. Ad par diya gaya phone number sab ko nazar aata hai.'])->name('privacy');
+
+Route::get('/near-me', function (\Illuminate\Http\Request $r) {
+    $v = $r->validate(['lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180', 'km' => 'nullable|integer|between:1,100']);
+    $def = (int) (\App\Support\Home::get()['near_km'] ?? 5) ?: 5;
+    $km = (int) ($v['km'] ?? $def);
+    $options = collect([2, 5, 10, $def])->unique()->sort()->values();
+    $dist = fn ($a, $b) => 6371 * 2 * asin(min(1, sqrt(sin(deg2rad($a - $v['lat']) / 2) ** 2 + cos(deg2rad($v['lat'])) * cos(deg2rad($a)) * sin(deg2rad($b - $v['lng']) / 2) ** 2)));
+    $centres = ['lahore' => [31.520, 74.359], 'karachi' => [24.861, 67.001], 'islamabad' => [33.684, 73.048], 'rawalpindi' => [33.565, 73.017], 'faisalabad' => [31.450, 73.135], 'multan' => [30.158, 71.525], 'peshawar' => [34.015, 71.525], 'quetta' => [30.180, 66.975], 'sialkot' => [32.495, 74.523], 'gujranwala' => [32.188, 74.195], 'hyderabad' => [25.396, 68.358]];
+    $city = \App\Models\City::whereIn('slug', array_keys($centres))->get()->sortBy(fn ($c) => $dist(...$centres[$c->slug]))->first();
+    if ($city && $dist(...$centres[$city->slug]) > 60) $city = null;
+    $base = fn () => \App\Models\Ad::with(['city', 'area', 'images'])->where('status', 'active');
+    $near = $base()->whereNotNull('lat')->get()->each(fn ($a) => $a->km = $dist($a->lat, $a->lng))->where('km', '<=', $km)->sortBy('km')->take(60);
+    $rest = $base()->whereNotIn('id', $near->pluck('id'))->when($city, fn ($q) => $q->where('city_id', $city->id))->latest()->take(60)->get();
+
+    return view('near', compact('near', 'rest', 'city', 'km', 'options'));
+})->name('near');

@@ -114,6 +114,7 @@ abstract class HomeSettings extends Page
                 $num('ad_limit', 'Ek user kitni ads laga sake (0 = koi limit nahi)', 0, 1000)->placeholder('5'),
                 $num('limit_days', 'Kitne din mein', 1, 365)->placeholder('30'),
                 $num('expire_days', 'Ad kitne din baad expire ho (0 = kabhi nahi)', 0, 3650)->placeholder('0'),
+                $num('near_km', 'Near me: shuru ka faasla', 1, 100, 'km')->placeholder('5'),
                 Toggle::make('auto_approve')->label('Nayi ad khud live ho jaye (admin ki manzoori ke baghair)')->columnSpanFull(),
             ]),
             'cards' => $box('Ad cards', [

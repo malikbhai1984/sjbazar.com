@@ -16,6 +16,12 @@ class Ad extends Model
     protected static function booted(): void
     {
         $log = fn (string $what) => fn (Ad $ad) => Activity::create(['user_id' => $ad->user_id, 'action' => $what, 'detail' => "#{$ad->id} {$ad->title}"]);
+        static::saving(function (Ad $ad) {
+            $lat = request()->input('lat'); $lng = request()->input('lng');
+            if (is_numeric($lat) && is_numeric($lng) && abs($lat) <= 90 && abs($lng) <= 180) {
+                $ad->lat = round($lat, 3); $ad->lng = round($lng, 3);
+            }
+        });
         static::created($log('Ad lagayi'));
         static::updated(function (Ad $ad) use ($log) {
             if ($ad->wasChanged('deleted_at')) return;
