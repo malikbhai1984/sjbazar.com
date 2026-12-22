@@ -78,12 +78,12 @@ class SellerAdController extends Controller
             ]);
             $request->merge(['category_id' => $category->id]);
         }
-        $data = $request->validate(['title' => ['required', 'string', 'max:200'], 'category_id' => ['required', 'exists:categories,id'], 'city_id' => ['required', 'exists:cities,id'], 'area_id' => ['nullable', 'exists:areas,id'], 'price' => ['nullable', 'numeric', 'min:0'], 'condition' => ['required', 'in:new,used'], 'contact_phone' => ['required', 'string', 'max:30'], 'description' => ['required', 'string', 'max:5000'], 'is_negotiable' => ['nullable'], 'images.*' => ['nullable', 'image', 'max:4096']]);
+        $data = $request->validate(['title' => ['required', 'string', 'max:200'], 'category_id' => ['required', 'exists:categories,id'], 'city_id' => ['required', 'exists:cities,id'], 'area_id' => ['nullable', 'exists:areas,id'], 'price' => ['nullable', 'numeric', 'min:0'], 'condition' => ['required', 'in:new,used'], 'contact_phone' => ['required', 'string', 'max:30'], 'description' => ['required', 'string', 'max:5000'], 'is_negotiable' => ['nullable'], 'images.*' => ['nullable', 'image', 'max:8192']]);
         $baseSlug = Str::slug($data['title']) ?: 'ad';
         $slug = $baseSlug . '-' . Str::lower(Str::random(6));
         $ad = Ad::create(['user_id' => Auth::id(), 'category_id' => $data['category_id'], 'city_id' => $data['city_id'], 'area_id' => $data['area_id'] ?? null, 'title' => $data['title'], 'slug' => $slug, 'price' => $data['price'] ?? null, 'is_negotiable' => $request->boolean('is_negotiable'), 'condition' => $data['condition'], 'description' => $data['description'], 'contact_phone' => $data['contact_phone'], 'status' => \App\Support\Home::get()['auto_approve'] ? 'active' : 'pending', 'is_featured' => false, 'category_values' => $this->categoryValues($request, (int) $data['category_id'])]);
         if ($request->hasFile('images')) {
-            foreach (array_slice($request->file('images'), 0, 6) as $i => $file) {
+            foreach (array_slice($request->file('images'), 0, 25) as $i => $file) {
                 $path = $file->store('ads', 'public');
                 AdImage::create(['ad_id' => $ad->id, 'path' => $path, 'sort_order' => $i]);
             }
@@ -123,10 +123,10 @@ class SellerAdController extends Controller
     }
     public function update(Request $request, Ad $ad): RedirectResponse {
         abort_unless($ad->user_id === Auth::id(), 403);
-        $data = $request->validate(['title' => ['required', 'string', 'max:200'], 'category_id' => ['required', 'exists:categories,id'], 'city_id' => ['required', 'exists:cities,id'], 'area_id' => ['nullable', 'exists:areas,id'], 'price' => ['nullable', 'numeric', 'min:0'], 'condition' => ['required', 'in:new,used'], 'contact_phone' => ['required', 'string', 'max:30'], 'description' => ['required', 'string', 'max:5000'], 'category_values' => ['nullable', 'array'], 'images.*' => ['nullable', 'image', 'max:4096']]);
-        $ad->update(['status' => \App\Support\Home::get()['auto_approve'] ? 'active' : 'pending', 'category_id' => $data['category_id'], 'city_id' => $data['city_id'], 'area_id' => $data['area_id'] ?? null, 'title' => $data['title'], 'price' => $data['price'] ?? null, 'is_negotiable' => $request->boolean('is_negotiable'), 'condition' => $data['condition'], 'description' => $data['description'], 'contact_phone' => $data['contact_phone'], 'category_values' => $this->categoryValues($request, (int) $data['category_id'])]);
+        $data = $request->validate(['title' => ['required', 'string', 'max:200'], 'category_id' => ['required', 'exists:categories,id'], 'city_id' => ['required', 'exists:cities,id'], 'area_id' => ['nullable', 'exists:areas,id'], 'price' => ['nullable', 'numeric', 'min:0'], 'condition' => ['required', 'in:new,used'], 'contact_phone' => ['required', 'string', 'max:30'], 'description' => ['required', 'string', 'max:5000'], 'category_values' => ['nullable', 'array'], 'images.*' => ['nullable', 'image', 'max:8192']]);
+        $ad->update(['status' => $ad->status === 'sold' ? 'sold' : ($ad->status !== 'rejected' && \App\Support\Home::get()['auto_approve'] ? 'active' : 'pending'), 'category_id' => $data['category_id'], 'city_id' => $data['city_id'], 'area_id' => $data['area_id'] ?? null, 'title' => $data['title'], 'price' => $data['price'] ?? null, 'is_negotiable' => $request->boolean('is_negotiable'), 'condition' => $data['condition'], 'description' => $data['description'], 'contact_phone' => $data['contact_phone'], 'category_values' => $this->categoryValues($request, (int) $data['category_id'])]);
         if ($request->hasFile('images')) {
-            $left = max(0, 6 - $ad->images()->count());
+            $left = max(0, 25 - $ad->images()->count());
             $start = (int) $ad->images()->max('sort_order') + 1;
             foreach (array_slice($request->file('images'), 0, $left) as $i => $file) {
                 $path = $file->store('ads', 'public');

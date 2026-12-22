@@ -38,7 +38,7 @@
 <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_negotiable" value="1" @checked(old("is_negotiable", true))> Price negotiable</label>
 @include("partials.category-fields")
 <textarea name="description" rows="5" placeholder="Describe condition, specs, location..." required class="w-full border rounded px-3 py-2">{{ old("description") }}</textarea>
-<div><label class="block text-sm font-medium mb-1">Photos (up to 6)</label><input type="file" name="images[]" accept="image/*" multiple class="w-full border rounded px-3 py-2"></div>
+<div><label class="block text-sm font-medium mb-1">Photos (25 tak)</label><input type="file" name="images[]" accept="image/*" multiple class="w-full border rounded px-3 py-2"></div>
 <button class="bg-emerald-700 text-white px-6 py-2.5 rounded font-medium">Submit Ad</button>
 </form>
 <script>const c=document.getElementById('city_id'),a=document.getElementById('area_id');function syncAreas(){const v=c.value;[...a.options].forEach(o=>{if(!o.value)return;o.hidden=v&&o.dataset.city!==v;});}c.addEventListener('change',()=>{a.value='';syncAreas();});syncAreas();</script>

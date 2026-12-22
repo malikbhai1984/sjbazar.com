@@ -5,6 +5,8 @@
 <style>.ad-grid{grid-template-columns:repeat({{ (int) $home['mobile'] }},minmax(0,1fr))!important}@media(min-width:1024px){.ad-grid{grid-template-columns:repeat({{ (int) $home['ads'] }},minmax(0,1fr))!important}}</style>
 <style>.home-banner{height:{{ (int) $home['banner_h'] }}px}.cat-grid .w-14{width:{{ (int) $home['icon'] }}px;height:{{ (int) $home['icon'] }}px}.cat-grid .w-11{width:80%;height:80%}.ad-grid .h-44{height:{{ (int) $home['ad_h'] }}px}@media(min-width:640px) and (max-width:1023px){.ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:1023px){.home-sec{width:100%!important}}</style>
 @php $side = collect($home['sections'])->firstWhere('key', 'categories')['show'] ?? true; @endphp
+<h1 class="hero-main">{!! nl2br(e(($home['hero_main'] ?? '') ?: "Buy Anything\nSell Anything\nShop Worldwide")) !!}</h1>
+<style>.hero-main{text-align:center;font-weight:800;font-size:clamp(32px,6vw,60px);line-height:1.15;margin:8px 0 24px;color:color-mix(in srgb,var(--b) 70%,#00140e)}main form[method=GET]::before{display:none}</style>
 <div class="home-wrap">
 @if($side)@include('partials.home-side')@endif
 <div class="home-main">
@@ -57,7 +59,7 @@
     <div class="flex flex-1 flex-col p-3">
       <div class="text-lg font-extrabold text-emerald-800">{{ $ad->price ? 'PKR ' . number_format($ad->price) : 'Call for Price' }}</div>
       <div class="line-clamp-2 text-sm">{{ $ad->title }}</div>
-      <div class="mt-auto pt-2 text-xs text-slate-500">{{ $ad->city?->name }}@if($ad->area) · {{ $ad->area->name }}@endif</div>
+      <div class="mt-auto pt-2 text-xs text-slate-500">{{ collect([$ad->area?->name, $ad->city?->name])->filter()->implode(", ") }}<br>{{ $ad->created_at?->diffForHumans() }}</div>
     </div>
   </a>
 @empty

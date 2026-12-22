@@ -50,6 +50,7 @@ abstract class HomeSettings extends Page
                 ColorPicker::make('card_bg')->label('Card ka rang'),
                 ColorPicker::make('price_color')->label('Qeemat ka rang'),
                 ColorPicker::make('accent')->label('Button ka rang'),
+                \Filament\Forms\Components\Textarea::make('hero_main')->label('Home ki bari heading (har line alag)')->rows(3),
                 TextInput::make('hero')->label('Search ke upar ki heading')->maxLength(80),
             ]),
             'categories' => $box('Categories (image lagayen, naam badlen, upar neeche karen, nayi banayen, hatayen)', [
