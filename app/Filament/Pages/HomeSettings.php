@@ -26,20 +26,39 @@ class HomeSettings extends Page
     public function form(Schema $schema): Schema
     {
         $names = ['banner' => 'Banner / Heading', 'categories' => 'Categories', 'search' => 'Search', 'ads' => 'Ads'];
-        $number = fn (string $name, string $label, int $max) => TextInput::make($name)->label($label)->numeric()->integer()->minValue(1)->maxValue($max)->required();
+        $num = fn (string $n, string $label, int $min, int $max, string $unit = '') => TextInput::make($n)->label($label)->numeric()->integer()->minValue($min)->maxValue($max)->suffix($unit ?: null);
+        $box = fn (string $title, array $fields) => \Filament\Schemas\Components\Section::make($title)->schema($fields)->columns(2)->collapsible();
 
         return $schema->statePath('data')->components([
-            Repeater::make('sections')
-                ->label('Sections (pakar kar upar neeche karen)')
-                ->schema([Hidden::make('key'), Toggle::make('show')->label('Dikhayen')])
-                ->itemLabel(fn (array $state): string => $names[$state['key'] ?? ''] ?? 'Section')
-                ->addable(false)->deletable(false)->reorderable(),
-            TextInput::make('title')->label('Heading')->maxLength(150),
-            FileUpload::make('banner')->label('Banner image')->disk('public')->directory('home')->image()->maxSize(2048),
-            $number('cats', 'Categories ek line mein (computer)', 10),
-            $number('ads', 'Ad cards ek line mein (computer)', 6),
-            $number('mobile', 'Ad cards ek line mein (mobile)', 2),
-            $number('per_page', 'Ek page par kitni ads', 60),
+            $box('1. Page ki tarteeb (pakar kar upar neeche karen)', [
+                Repeater::make('sections')->hiddenLabel()->columnSpanFull()->columns(3)
+                    ->schema([
+                        Hidden::make('key'),
+                        Toggle::make('show')->label('Dikhayen')->columnSpanFull(),
+                        $num('width', 'Chaurai (computer)', 40, 100, '%')->placeholder('100'),
+                        $num('space', 'Neeche khali jagah', 0, 100, 'px')->placeholder('0'),
+                    ])
+                    ->itemLabel(fn (array $state): string => $names[$state['key'] ?? ''] ?? 'Section')
+                    ->addable(false)->deletable(false)->reorderable()->collapsible(),
+            ]),
+            $box('2. Banner aur heading', [
+                TextInput::make('title')->label('Heading')->maxLength(150),
+                $num('banner_h', 'Banner ki unchai', 80, 600, 'px')->required(),
+                FileUpload::make('banner')->label('Banner image')->disk('public')->directory('home')->image()->maxSize(2048)->columnSpanFull(),
+            ]),
+            $box('3. Categories', [
+                $num('cats', 'Ek line mein (computer)', 2, 10)->required(),
+                $num('icon', 'Image ka size', 32, 120, 'px')->required(),
+            ]),
+            $box('5. Nayi ads ki manzoori', [
+                Toggle::make('auto_approve')->label('Nayi ad khud live ho jaye (admin ki manzoori ke baghair)')->columnSpanFull(),
+            ]),
+            $box('4. Ad cards', [
+                $num('ads', 'Ek line mein (computer)', 1, 6)->required(),
+                $num('mobile', 'Ek line mein (mobile)', 1, 2)->required(),
+                $num('ad_h', 'Photo ki unchai', 100, 400, 'px')->required(),
+                $num('per_page', 'Ek page par kitni ads', 1, 60)->required(),
+            ]),
         ]);
     }
 

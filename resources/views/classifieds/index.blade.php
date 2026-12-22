@@ -3,11 +3,13 @@
 @section('content')
 @php $home = \App\Support\Home::get(); @endphp
 <style>.ad-grid{grid-template-columns:repeat({{ (int) $home['mobile'] }},minmax(0,1fr))!important}@media(min-width:1024px){.ad-grid{grid-template-columns:repeat({{ (int) $home['ads'] }},minmax(0,1fr))!important}}</style>
+<style>.home-banner{height:{{ (int) $home['banner_h'] }}px}.cat-grid .w-14{width:{{ (int) $home['icon'] }}px;height:{{ (int) $home['icon'] }}px}.cat-grid .w-11{width:80%;height:80%}.ad-grid .h-44{height:{{ (int) $home['ad_h'] }}px}@media(min-width:640px) and (max-width:1023px){.ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:1023px){.home-sec{width:100%!important}}</style>
 @foreach($home['sections'] as $sec)
 @continue(! $sec['show'])
+<div class="home-sec mx-auto" style="width:{{ (int)($sec['width'] ?? 100) }}%;margin-bottom:{{ (int)($sec['space'] ?? 0) }}px">
 @if($sec['key'] === 'banner' && ($home['title'] || $home['banner']))
 <div class="mb-6 text-center">
-  @if($home['banner'])<img src="{{ asset('storage/'.$home['banner']) }}" alt="" class="w-full rounded-lg mb-2">@endif
+  @if($home['banner'])<img src="{{ asset('storage/'.$home['banner']) }}" alt="" class="home-banner w-full rounded-lg mb-2 object-cover">@endif
   @if($home['title'])<h1 class="text-2xl font-bold">{{ $home['title'] }}</h1>@endif
 </div>
 @elseif($sec['key'] === 'categories')
@@ -61,5 +63,6 @@
 <div class="mt-6">{{ $ads->links() }}</div>
 </div>
 @endif
+</div>
 @endforeach
 @endsection

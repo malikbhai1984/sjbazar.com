@@ -8,9 +8,9 @@
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="bg-white border-b">
-<div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+<div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
 <a href="{{ route("home") }}" class="text-xl font-bold text-emerald-700">sjbazar</a>
-<nav class="flex items-center gap-3 text-sm">
+<nav class="flex flex-wrap items-center gap-2 text-sm sm:gap-3">
 @auth
 <a href="{{ route("seller.ads") }}" class="text-slate-700 hover:text-emerald-700">My Ads</a>
 @auth<a href="{{ route('seller.create') }}" class="bg-emerald-700 text-white px-3 py-1.5 rounded font-medium">Post Ad</a>@endauth

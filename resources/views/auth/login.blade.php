@@ -1,12 +1,27 @@
-@extends("layouts.app")
-@section("title", "Login — sjbazar")
-@section("content")
-<form method="POST" action="{{ route("login") }}" class="max-w-md mx-auto bg-white border rounded-lg p-6 space-y-4">
-@csrf
-<h1 class="text-xl font-bold">Seller Login</h1>
-<input type="email" name="email" value="{{ old("email") }}" placeholder="Email" required class="w-full border rounded px-3 py-2">
-<input type="password" name="password" placeholder="Password" required class="w-full border rounded px-3 py-2">
-<label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember"> Remember me</label>
-<button class="w-full bg-emerald-700 text-white rounded py-2 font-medium">Login</button>
-</form>
+@extends('layouts.app')
+@section('title', 'Login — sjbazar')
+@section('content')
+<div class="mx-auto max-w-md my-6 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200">
+  <div class="bg-gradient-to-br from-emerald-800 to-emerald-600 px-8 py-6 text-center text-white">
+    <h1 class="text-2xl font-bold">Login</h1>
+    <p class="text-sm text-emerald-100">Khareedo aur becho, asani se</p>
+  </div>
+  <div class="space-y-4 p-8">
+    @if($errors->any())<div class="rounded-lg bg-red-50 p-3 text-sm text-red-700">{{ $errors->first() }}</div>@endif
+    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+      @csrf
+      <label class="block text-sm font-medium text-slate-700">Email<input type="email" name="email" value="{{ old('email') }}" required class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"></label>
+      <label class="block text-sm font-medium text-slate-700">Password<input type="password" name="password" required class="mt-1 w-full rounded-lg border border-slate-300 px-4 py-2.5 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-200"></label>
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="remember"> Remember me</label>
+      <button class="w-full rounded-lg bg-emerald-700 py-3 font-semibold text-white hover:bg-emerald-800">Login</button>
+    </form>
+    @if(Route::has('social.redirect'))
+    <div class="grid grid-cols-2 gap-3">
+      <a href="{{ route('social.redirect', 'google') }}" class="rounded-lg border py-2.5 text-center text-sm font-semibold hover:bg-slate-50">Google</a>
+      <a href="{{ route('social.redirect', 'facebook') }}" class="rounded-lg border py-2.5 text-center text-sm font-semibold hover:bg-slate-50">Facebook</a>
+    </div>
+    @endif
+    <p class="text-center text-sm text-slate-600">Account nahi hai? <a class="font-semibold text-emerald-700" href="{{ route('register') }}">Register karen</a></p>
+  </div>
+</div>
 @endsection
