@@ -48,6 +48,29 @@ class HomeSettings extends Page
                     ->itemLabel(fn (array $state): string => $state['name'] ?? 'Nayi category')
                     ->addActionLabel('Nayi category')->reorderable()->collapsible(),
             ]),
+            $box('7. Upar ka menu (header)', [
+                Toggle::make('menu_cats')->label('"Categories" dropdown dikhayen (saari categories aur sub categories)')->columnSpanFull(),
+                Repeater::make('menu')->label('Extra menu links (logo ke saath dikhte hain, upar neeche karen)')->columnSpanFull()->columns(3)
+                    ->schema([
+                        TextInput::make('label')->label('Naam')->required()->maxLength(30),
+                        TextInput::make('url')->label('Link (/about ya https://...)')->required(),
+                        Toggle::make('show')->label('Dikhayen')->default(true),
+                    ])
+                    ->itemLabel(fn (array $state): string => $state['label'] ?? 'Naya link')->addActionLabel('Naya link')->reorderable()->collapsible(),
+            ]),
+            $box('8. Neeche ka footer', [
+                TextInput::make('footer_cats')->label('Footer mein kitni categories (0 = nahi)')->numeric()->integer()->minValue(0)->maxValue(12),
+                TextInput::make('footer_text')->label('Neeche ki line (khali = © saal naam)')->maxLength(150),
+                Repeater::make('footer_cols')->label('Footer ke columns (upar neeche karen)')->columnSpanFull()
+                    ->schema([
+                        TextInput::make('title')->label('Column ka heading')->required()->maxLength(40),
+                        Repeater::make('links')->label('Links')->columns(2)->schema([
+                            TextInput::make('label')->label('Naam')->required()->maxLength(40),
+                            TextInput::make('url')->label('Link')->required(),
+                        ])->addActionLabel('Naya link')->reorderable(),
+                    ])
+                    ->itemLabel(fn (array $state): string => $state['title'] ?? 'Naya column')->addActionLabel('Naya column')->reorderable()->collapsible(),
+            ]),
             $box('6. Website ka naam aur rang', [
                 TextInput::make('site_name')->label('Website ka naam')->maxLength(40),
                 ColorPicker::make('brand')->label('Main rang'),
@@ -125,5 +148,6 @@ $skipped = $this->saveCategories($data['cat_list'] ?? []);
             Notification::make()->title("$skipped category hati nahi: un mein ads ya sub categories hain")->warning()->send();
         }
         $this->mount();
+        $this->dispatch('home-saved');
     }
 }

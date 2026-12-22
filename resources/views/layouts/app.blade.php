@@ -12,6 +12,11 @@
 <header class="bg-white border-b">
 <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
 <a href="{{ route("home") }}" class="text-xl font-bold text-emerald-700">{{ \App\Support\Home::get()['site_name'] }}</a>
+@php $hm = \App\Support\Home::get(); @endphp
+<div class="flex flex-wrap items-center gap-3 text-sm">
+@if($hm['menu_cats'])<details class="relative"><summary class="cursor-pointer font-medium">Categories</summary><div class="absolute z-30 mt-2 max-h-[70vh] w-[min(90vw,640px)] overflow-y-auto rounded-lg border bg-white p-4 shadow-lg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">@foreach($navCategories as $c)<div><a class="block font-semibold" href="{{ route('category', $c->slug) }}">{{ $c->name }}</a>@foreach($c->children as $ch)<a class="block text-xs text-slate-600" href="{{ route('category', $ch->slug) }}">{{ $ch->name }}</a>@endforeach</div>@endforeach</div></details>@endif
+@foreach($hm['menu'] as $m)@if($m['show'] ?? true)<a href="{{ \App\Support\Home::url($m['url'] ?? '') }}" class="font-medium hover:text-emerald-700">{{ $m['label'] ?? '' }}</a>@endif @endforeach
+</div>
 <nav class="flex flex-wrap items-center gap-2 text-sm sm:gap-3">
 @auth
 <a href="{{ route("seller.ads") }}" class="text-slate-700 hover:text-emerald-700">My Ads</a>
