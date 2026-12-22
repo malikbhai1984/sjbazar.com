@@ -48,6 +48,11 @@ abstract class HomeSettings extends Page
             'id' => $c->id, 'name' => $c->name, 'keep' => $c->icon, 'is_active' => (bool) $c->is_active,
             'icon' => $c->icon && ! str_starts_with($c->icon, 'http') ? $c->icon : null,
         ])->all();
+        if (in_array('header', $this->boxes) && empty($d['bar'])) {
+            $i = fn ($type, $label, $side, $icon = '', $look = 'plain') => compact('type', 'label', 'side', 'icon', 'look') + ['show' => true];
+            $d['bar'] = [$i('logo', $d['site_name'], 'left'), $i('categories', 'Categories', 'left', '☰'), $i('near', 'Near me', 'right', '📍'), $i('myads', 'Meri ads', 'right'), $i('post', 'Ad lagayen', 'right', '', 'button'), $i('logout', 'Logout', 'right'), $i('login', 'Login', 'right'), $i('register', 'Register', 'right')];
+            foreach ($d['menu'] as $m) $d['bar'][] = $i('link', $m['label'] ?? '', 'left') + ['url' => $m['url'] ?? '/'];
+        }
         $this->form->fill($d);
     }
 
@@ -130,6 +135,35 @@ abstract class HomeSettings extends Page
                     ->addActionLabel('+ Naya column')->collapsible()->collapsed(),
                 \Filament\Forms\Components\Select::make('footer_cats')->label('Categories wale column mein kitni categories')->options([0 => 'Column band', 4 => '4', 5 => '5', 6 => '6', 8 => '8', 10 => '10', 12 => '12']),
                 TextInput::make('footer_text')->label('Sab se neeche ki line')->placeholder('© 2026 sjbazar')->maxLength(150),
+            ]),
+            'header' => $box('Header ki har cheez', [
+                Repeater::make('bar')->hiddenLabel()->columnSpanFull()->columns(3)->reorderable()->collapsible()->collapsed()->addActionLabel('+ Nayi cheez')
+                    ->itemLabel(fn (array $state): string => ($state['label'] ?? '') ?: ($state['type'] ?? 'Nayi cheez'))
+                    ->schema([
+                        \Filament\Forms\Components\Select::make('type')->label('Kya hai')->required()->live()->options(['logo' => 'Website ka naam', 'categories' => 'Categories button', 'near' => 'Near me', 'link' => 'Apna link', 'login' => 'Login', 'register' => 'Register', 'post' => 'Ad lagayen (sirf login user)', 'myads' => 'Meri ads', 'saved' => 'Saved ads', 'logout' => 'Logout']),
+                        TextInput::make('label')->label('Likha hua naam')->maxLength(40),
+                        TextInput::make('icon')->label('Icon (khali = nahi)')->maxLength(4),
+                        $link()->label('Kahan le jaye')->visible(fn ($get) => $get('type') === 'link'),
+                        \Filament\Forms\Components\Select::make('side')->label('Kis taraf')->options(['left' => 'Baayen (left)', 'right' => 'Daayen (right)']),
+                        \Filament\Forms\Components\Select::make('look')->label('Style')->options(['plain' => 'Sada', 'button' => 'Gol button', 'outline' => 'Border wala']),
+                        \Filament\Forms\Components\Select::make('size')->label('Size')->options([13 => 'Chota', 15 => 'Darmiyana', 20 => 'Bara', 28 => 'Bohat bara']),
+                        ColorPicker::make('color')->label('Likhai ka rang'),
+                        ColorPicker::make('bg')->label('Button ka rang'),
+                        ColorPicker::make('hover')->label('Mouse laane par rang'),
+                        Toggle::make('show')->label('Dikhayen')->default(true),
+                    ]),
+            ]),
+            'style' => $box('Kisi bhi page ka style', [
+                Repeater::make('styles')->hiddenLabel()->columnSpanFull()->columns(3)->reorderable()->collapsible()->addActionLabel('+ Naya style')
+                    ->schema([
+                        \Filament\Forms\Components\Select::make('page')->label('Kaun sa page')->required()->options(['all' => 'Saare pages', 'home' => 'Home', 'category' => 'Category', 'ads.show' => 'Ad ka page', 'login' => 'Login', 'register' => 'Register', 'seller.create' => 'Ad lagayen', 'seller.edit' => 'Ad edit', 'seller.ads' => 'Meri ads', 'near' => 'Near me']),
+                        \Filament\Forms\Components\Select::make('el')->label('Kya badalna hai')->required()->options(['page' => 'Poora background', 'header' => 'Header', 'footer' => 'Footer', 'headings' => 'Headings', 'text' => 'Aam likhai', 'links' => 'Links', 'buttons' => 'Buttons', 'cards' => 'Cards aur dabbe', 'inputs' => 'Form ke boxes']),
+                        \Filament\Forms\Components\Select::make('size')->label('Likhai ka size')->options([13 => 'Chota', 16 => 'Darmiyana', 20 => 'Bara', 28 => 'Bohat bara', 40 => 'Sab se bara']),
+                        ColorPicker::make('color')->label('Likhai ka rang'),
+                        ColorPicker::make('bg')->label('Peeche ka rang'),
+                        ColorPicker::make('hover')->label('Mouse laane par rang'),
+                        Toggle::make('hide')->label('Chhupa dein'),
+                    ]),
             ]),
             'brand' => $box('Website ka naam aur rang', [
                 TextInput::make('site_name')->label('Website ka naam')->maxLength(40),

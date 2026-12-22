@@ -12,28 +12,7 @@
 @include('partials.design')
 </head>
 <body class="bg-slate-50 text-slate-900">
-<header class="bg-white border-b-4 border-emerald-600">
-<div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-<a href="{{ route("home") }}" class="text-xl font-bold text-emerald-700">{{ \App\Support\Home::get()['site_name'] }}</a>
-@php $hm = \App\Support\Home::get(); @endphp
-<div class="flex flex-wrap items-center gap-3 text-sm">
-@if($hm['menu_cats'])<button type="button" onclick="document.body.classList.add('side-open')" class="font-bold">&#9776; Categories</button>@endif
-@foreach($hm['menu'] as $m)@if($m['show'] ?? true)<a href="{{ \App\Support\Home::url($m['url'] ?? '') }}" class="font-medium hover:text-emerald-700">{{ $m['label'] ?? '' }}</a>@endif @endforeach
-</div>
-@include('partials.near-btn')
-<nav class="flex flex-wrap items-center gap-2 text-sm sm:gap-3">
-@auth
-<a href="{{ route("seller.ads") }}" class="text-slate-700 hover:text-emerald-700">My Ads</a>
-@auth<a href="{{ route('seller.create') }}" class="bg-emerald-700 text-white px-3 py-1.5 rounded font-medium">Post Ad</a>@endauth
-<form method="POST" action="{{ route("logout") }}" class="inline">@csrf<button class="text-slate-500 hover:text-slate-900">Logout</button></form>
-@else
-<a href="{{ route("login") }}" class="text-slate-700 hover:text-emerald-700" onclick="openOlxAuthModal();return false;">Login</a>
-<a href="{{ route("register") }}" class="text-slate-700 hover:text-emerald-700">Register</a>
-@endauth
-
-</nav>
-</div>
-</header>
+@include('partials.header')
 @unless(request()->routeIs('home'))
 @include('partials.olx-category-bar')
 @endunless
