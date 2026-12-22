@@ -53,6 +53,14 @@ abstract class HomeSettings extends Page
             $d['bar'] = [$i('logo', $d['site_name'], 'left'), $i('categories', 'Categories', 'left', '☰'), $i('near', 'Near me', 'right', '📍'), $i('myads', 'Meri ads', 'right'), $i('post', 'Ad lagayen', 'right', '', 'button'), $i('logout', 'Logout', 'right'), $i('login', 'Login', 'right'), $i('register', 'Register', 'right')];
             foreach ($d['menu'] as $m) $d['bar'][] = $i('link', $m['label'] ?? '', 'left') + ['url' => $m['url'] ?? '/'];
         }
+        if (in_array('strip', $this->boxes)) {
+            $d['strip_on'] ??= true;
+            if (empty($d['strip'])) {
+                $names = ['Mobiles', 'Vehicles', 'Property for Sale', 'Property for Rent', 'Electronics & Home Appliances', 'Bikes', 'Business, Industrial & Agriculture', 'Services', 'Jobs', 'Animals', 'Furniture & Home Decor', 'Fashion & Beauty', 'Books, Sports & Hobbies', 'Kids'];
+                $all = Category::whereNull('parent_id')->whereIn('name', $names)->get()->keyBy('name');
+                $d['strip'] = collect($names)->filter(fn ($n) => isset($all[$n]))->map(fn ($n) => ['cat' => $all[$n]->id, 'label' => null, 'image' => null, 'show' => true])->values()->all();
+            }
+        }
         $this->form->fill($d);
     }
 
@@ -165,6 +173,20 @@ abstract class HomeSettings extends Page
                         ColorPicker::make('bg')->label('Peeche ka rang'),
                         ColorPicker::make('hover')->label('Mouse laane par rang'),
                         Toggle::make('hide')->label('Chhupa dein'),
+                    ]),
+            ]),
+            'strip' => $box('Category patti (tasveeron wali)', [
+                Toggle::make('strip_on')->label('Home page par dikhayen')->default(true)->columnSpanFull(),
+                $num('strip_size', 'Tasveer ka size', 30, 200, 'px')->placeholder('64'),
+                ColorPicker::make('strip_bg')->label('Patti ka rang'),
+                Repeater::make('strip')->hiddenLabel()->columnSpanFull()->columns(2)->reorderable()->collapsible()->collapsed()->addActionLabel('+ Nayi category')
+                    ->itemLabel(fn (array $state): string => ($state['label'] ?? '') ?: (Category::find($state['cat'] ?? 0)?->name ?? 'Nayi category'))
+                    ->schema([
+                        \Filament\Forms\Components\Select::make('cat')->label('Kis category par jaye')->required()->searchable()
+                            ->options(fn () => Category::with('parent')->orderBy('name')->get()->mapWithKeys(fn ($c) => [$c->id => ($c->parent ? $c->parent->name.' › ' : '').$c->name])->all()),
+                        TextInput::make('label')->label('Naam (khali = category ka naam)')->maxLength(40),
+                        FileUpload::make('image')->label('Tasveer (khali = category wali)')->disk('public')->directory('categories')->image()->maxSize(2048),
+                        Toggle::make('show')->label('Dikhayen')->default(true),
                     ]),
             ]),
             'brand' => $box('Website ka naam aur rang', [

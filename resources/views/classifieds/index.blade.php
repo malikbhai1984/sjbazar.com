@@ -5,6 +5,7 @@
 <style>.ad-grid{grid-template-columns:repeat({{ (int) $home['mobile'] }},minmax(0,1fr))!important}@media(min-width:1024px){.ad-grid{grid-template-columns:repeat({{ (int) $home['ads'] }},minmax(0,1fr))!important}}</style>
 <style>.home-banner{height:{{ (int) $home['banner_h'] }}px}.cat-grid .w-14{width:{{ (int) $home['icon'] }}px;height:{{ (int) $home['icon'] }}px}.cat-grid .w-11{width:80%;height:80%}.ad-grid .h-44{height:{{ (int) $home['ad_h'] }}px}@media(min-width:640px) and (max-width:1023px){.ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:1023px){.home-sec{width:100%!important}}</style>
 @php $side = collect($home['sections'])->firstWhere('key', 'categories')['show'] ?? true; @endphp
+@include('partials.strip')
 <h1 class="hero-main">{!! nl2br(e(($home['hero_main'] ?? '') ?: "Buy Anything\nSell Anything\nShop Worldwide")) !!}</h1>
 <style>.hero-main{text-align:center;font-weight:800;font-size:clamp(32px,6vw,60px);line-height:1.15;margin:8px 0 24px;color:color-mix(in srgb,var(--b) 70%,#00140e)}main form[method=GET]::before{display:none}</style>
 <div class="home-wrap">
