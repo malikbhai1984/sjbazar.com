@@ -8,6 +8,7 @@ use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Repeater\TableColumn;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -24,6 +25,22 @@ abstract class HomeSettings extends Page
 
     protected array $boxes = [];
 
+    public function getSubheading(): ?string
+    {
+        $help = [
+            'HomeCategories' => 'Naam ya image badlen. Tarteeb ke liye category ko pakar kar upar neeche karen.',
+            'HomeBanner' => 'Home page ke upar wali tasveer aur us ki heading.',
+            'HomeOrder' => 'Home page par pehle kya aaye: pakar kar upar neeche karen.',
+            'HomeCards' => 'Ads ka size, ad ki limit aur manzoori.',
+            'HomeMenu' => 'Website ke sab se upar wale links.',
+            'HomeFooter' => 'Har dabba footer ka ek column hai. Kholne ke liye us par click karen.',
+            'HomeBrand' => 'Website ka naam aur main rang.',
+            'HomeDesign' => 'Rang, likhai ka size aur home ki bari heading.',
+        ][class_basename(static::class)] ?? '';
+
+        return $help.' Aakhir mein Save dabayen.';
+    }
+
     public function mount(): void
     {
         $d = Home::get();
@@ -39,6 +56,13 @@ abstract class HomeSettings extends Page
         $names = ['banner' => 'Banner / Heading', 'categories' => 'Categories', 'search' => 'Search', 'ads' => 'Ads'];
         $num = fn (string $n, string $label, int $min, int $max, string $unit = '') => TextInput::make($n)->label($label)->numeric()->integer()->minValue($min)->maxValue($max)->suffix($unit ?: null);
         $box = fn (string $title, array $fields) => \Filament\Schemas\Components\Section::make($title)->schema($fields)->columns(2)->collapsible();
+
+        $pages = ['/' => 'Home page', '/about' => 'About Us', '/contact' => 'Contact Us', '/terms' => 'Terms of Use', '/privacy' => 'Privacy Policy', '/post-ad' => 'Ad lagayen', '/login' => 'Login', '/register' => 'Register', '/my-ads' => 'Meri ads', '/saved-ads' => 'Saved ads'];
+        foreach (Category::where('is_active', true)->orderBy('sort_order')->get() as $c) $pages['/c/'.$c->slug] = 'Category: '.$c->name;
+        $link = fn () => \Filament\Forms\Components\Select::make('url')->required()->searchable()
+            ->options(fn ($state) => $state && ! isset($pages[$state]) ? $pages + [$state => $state] : $pages)
+            ->createOptionForm([TextInput::make('url')->label('Apna link (https://...)')->required()->startsWith(['https://', 'http://', '/'])])
+            ->createOptionUsing(fn (array $data) => $data['url']);
 
         $all = [
             'design' => $box('Design', [
@@ -64,28 +88,29 @@ abstract class HomeSettings extends Page
                     ->itemLabel(fn (array $state): string => $state['name'] ?? 'Nayi category')
                     ->addActionLabel('Nayi category')->reorderable()->collapsible(),
             ]),
-            'menu' => $box('Upar ka menu (header)', [
-                Toggle::make('menu_cats')->label('"Categories" dropdown dikhayen (saari categories aur sub categories)')->columnSpanFull(),
-                Repeater::make('menu')->label('Extra menu links (logo ke saath dikhte hain, upar neeche karen)')->columnSpanFull()->columns(3)
+            'menu' => $box('Upar ka menu', [
+                Toggle::make('menu_cats')->label('Upar "Categories" button dikhayen')->columnSpanFull(),
+                Repeater::make('menu')->label('Menu ke links')->columnSpanFull()
+                    ->table([TableColumn::make('Naam'), TableColumn::make('Kahan le jaye'), TableColumn::make('Dikhayen')])
                     ->schema([
-                        TextInput::make('label')->label('Naam')->required()->maxLength(30),
-                        TextInput::make('url')->label('Link (/about ya https://...)')->required(),
-                        Toggle::make('show')->label('Dikhayen')->default(true),
-                    ])
-                    ->itemLabel(fn (array $state): string => $state['label'] ?? 'Naya link')->addActionLabel('Naya link')->reorderable()->collapsible(),
+                        TextInput::make('label')->required()->maxLength(30),
+                        $link(),
+                        Toggle::make('show')->default(true),
+                    ])->addActionLabel('+ Naya link'),
             ]),
-            'footer' => $box('Neeche ka footer', [
-                TextInput::make('footer_cats')->label('Footer mein kitni categories (0 = nahi)')->numeric()->integer()->minValue(0)->maxValue(12),
-                TextInput::make('footer_text')->label('Neeche ki line (khali = © saal naam)')->maxLength(150),
-                Repeater::make('footer_cols')->label('Footer ke columns (upar neeche karen)')->columnSpanFull()
+            'footer' => $box('Footer ke columns', [
+                Repeater::make('footer_cols')->hiddenLabel()->columnSpanFull()->maxItems(3)
                     ->schema([
-                        TextInput::make('title')->label('Column ka heading')->required()->maxLength(40),
-                        Repeater::make('links')->label('Links')->columns(2)->schema([
-                            TextInput::make('label')->label('Naam')->required()->maxLength(40),
-                            TextInput::make('url')->label('Link')->required(),
-                        ])->addActionLabel('Naya link')->reorderable(),
+                        TextInput::make('title')->label('Column ki heading')->required()->maxLength(40),
+                        Repeater::make('links')->label('Is column ke links')
+                            ->table([TableColumn::make('Naam'), TableColumn::make('Kahan le jaye')])
+                            ->schema([TextInput::make('label')->required()->maxLength(40), $link()])
+                            ->addActionLabel('+ Naya link'),
                     ])
-                    ->itemLabel(fn (array $state): string => $state['title'] ?? 'Naya column')->addActionLabel('Naya column')->reorderable()->collapsible(),
+                    ->itemLabel(fn (array $state): string => ($state['title'] ?? 'Naya column').' ('.count($state['links'] ?? []).' links)')
+                    ->addActionLabel('+ Naya column')->collapsible()->collapsed(),
+                \Filament\Forms\Components\Select::make('footer_cats')->label('Categories wale column mein kitni categories')->options([0 => 'Column band', 4 => '4', 5 => '5', 6 => '6', 8 => '8', 10 => '10', 12 => '12']),
+                TextInput::make('footer_text')->label('Sab se neeche ki line')->placeholder('© 2026 sjbazar')->maxLength(150),
             ]),
             'brand' => $box('Website ka naam aur rang', [
                 TextInput::make('site_name')->label('Website ka naam')->maxLength(40),
