@@ -18,4 +18,6 @@ main,header>div{max-width:{{ $n('wide', 1200) }}px!important}
 header nav a.bg-emerald-700,main form[method=GET] button{background:{{ $col('accent', '#ffce32') }}!important}
 main form[method=GET]::before{content:"{!! $hero !!}"}
 .home-side{box-shadow:0 6px 18px rgba(0,30,20,.07);position:sticky;top:90px;max-height:calc(100vh - 110px);overflow-y:auto}
+footer>div{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+@media(max-width:800px){footer>div{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style>

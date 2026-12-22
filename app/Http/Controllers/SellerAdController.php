@@ -35,7 +35,7 @@ class SellerAdController extends Controller
         $data = $request->validate(['name' => ['required', 'string', 'max:120'], 'email' => ['required', 'email', 'unique:users,email'], 'password' => ['required', 'min:8', 'confirmed']]);
         $user = User::create(['name' => $data['name'], 'email' => $data['email'], 'password' => Hash::make($data['password'])]);
         Auth::login($user);
-        return redirect()->route('seller.ads')->with('status', 'Account created.');
+        return redirect()->intended(route('seller.create'))->with('status', 'Account ban gaya. Ab apni ad lagayen.');
     }
     public function logout(Request $request): RedirectResponse
     {
@@ -57,6 +57,12 @@ class SellerAdController extends Controller
     }
     public function store(Request $request): RedirectResponse
     {
+        $set = \App\Support\Home::get();
+        $max = (int) ($set['ad_limit'] ?? 5);
+        $days = (int) ($set['limit_days'] ?? 30);
+        if ($max > 0 && Ad::where('user_id', Auth::id())->where('created_at', '>=', now()->subDays($days))->count() >= $max) {
+            return back()->withInput()->withErrors(['title' => "Aap $days din mein $max ads laga sakte hain. Limit poori ho gayi hai."]);
+        }
         if ($name = trim((string) $request->input('new_category'))) {
             $request->validate(['new_category' => ['string', 'min:2', 'max:60'], 'new_parent' => ['nullable', 'exists:categories,id']]);
             $limit = 'newcat:'.Auth::id();

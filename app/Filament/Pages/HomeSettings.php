@@ -111,6 +111,8 @@ abstract class HomeSettings extends Page
                 $num('icon', 'Image ka size', 32, 120, 'px')->required(),
             ]),
             'approve' => $box('Nayi ads ki manzoori', [
+                $num('ad_limit', 'Ek user kitni ads laga sake (0 = koi limit nahi)', 0, 1000)->placeholder('5'),
+                $num('limit_days', 'Kitne din mein', 1, 365)->placeholder('30'),
                 Toggle::make('auto_approve')->label('Nayi ad khud live ho jaye (admin ki manzoori ke baghair)')->columnSpanFull(),
             ]),
             'cards' => $box('Ad cards', [
