@@ -77,8 +77,7 @@ abstract class HomeSettings extends Page
             'width' => [50 => 'Aadhi', 75 => 'Teen chauthai', 100 => 'Poori'],
             'space' => [0 => 'Nahi', 16 => 'Thori', 32 => 'Darmiyani', 64 => 'Zyada'],
         ];
-        $num = fn (string $n, string $label, int $min, int $max, string $unit = '') => \Filament\Forms\Components\Select::make($n)->label($label)
-            ->options(fn ($state) => filled($state) && ! isset($presets[$n][(int) $state]) ? $presets[$n] + [(int) $state => trim($state.' '.$unit)] : $presets[$n]);
+        $num = fn (string $n, string $label, int $min, int $max, string $unit = '') => TextInput::make($n)->label($label)->numeric()->integer()->minValue($min)->maxValue($max)->suffix($unit ?: null)->helperText("$min se $max tak");
         $box = fn (string $title, array $fields) => \Filament\Schemas\Components\Section::make($title)->schema($fields)->columns(2)->collapsible();
 
         $pages = ['/' => 'Home page', '/about' => 'About Us', '/contact' => 'Contact Us', '/terms' => 'Terms of Use', '/privacy' => 'Privacy Policy', '/post-ad' => 'Ad lagayen', '/login' => 'Login', '/register' => 'Register', '/my-ads' => 'Meri ads', '/saved-ads' => 'Saved ads'];
@@ -138,8 +137,8 @@ abstract class HomeSettings extends Page
             ]),
             'header' => $box('Header ki har cheez', [
                 ColorPicker::make('bar_bg')->label('Header (patti) ka rang'),
-                \Filament\Forms\Components\Select::make('bar_h')->label('Header ki unchai (height)')->options([44 => 'Patli', 64 => 'Darmiyani', 88 => 'Moti', 120 => 'Bohat moti']),
-                \Filament\Forms\Components\Select::make('bar_w')->label('Header ke andar ki chaurai (width)')->options(['900px' => 'Tang', '1200px' => 'Darmiyani', '1500px' => 'Chauri', '100%' => 'Poori screen'])->columnSpanFull(),
+                $num('bar_h', 'Header ki unchai (height)', 30, 400, 'px'),
+                $num('bar_w', 'Header ki chaurai (width / length)', 300, 3000, 'px'),
                 Repeater::make('bar')->hiddenLabel()->columnSpanFull()->columns(3)->reorderable()->collapsible()->collapsed()->addActionLabel('+ Nayi cheez')
                     ->itemLabel(fn (array $state): string => ($state['label'] ?? '') ?: ($state['type'] ?? 'Nayi cheez'))
                     ->schema([
@@ -149,7 +148,7 @@ abstract class HomeSettings extends Page
                         $link()->label('Kahan le jaye')->visible(fn ($get) => $get('type') === 'link'),
                         \Filament\Forms\Components\Select::make('side')->label('Kis taraf')->options(['left' => 'Baayen (left)', 'right' => 'Daayen (right)']),
                         \Filament\Forms\Components\Select::make('look')->label('Style')->options(['plain' => 'Sada', 'button' => 'Gol button', 'outline' => 'Border wala']),
-                        \Filament\Forms\Components\Select::make('size')->label('Size')->options([13 => 'Chota', 15 => 'Darmiyana', 20 => 'Bara', 28 => 'Bohat bara']),
+                        $num('size', 'Likhai ka size', 8, 80, 'px'),
                         ColorPicker::make('color')->label('Likhai ka rang'),
                         ColorPicker::make('bg')->label('Button ka rang'),
                         ColorPicker::make('hover')->label('Mouse laane par rang'),
@@ -161,7 +160,7 @@ abstract class HomeSettings extends Page
                     ->schema([
                         \Filament\Forms\Components\Select::make('page')->label('Kaun sa page')->required()->options(['all' => 'Saare pages', 'home' => 'Home', 'category' => 'Category', 'ads.show' => 'Ad ka page', 'login' => 'Login', 'register' => 'Register', 'seller.create' => 'Ad lagayen', 'seller.edit' => 'Ad edit', 'seller.ads' => 'Meri ads', 'near' => 'Near me']),
                         \Filament\Forms\Components\Select::make('el')->label('Kya badalna hai')->required()->options(['page' => 'Poora background', 'header' => 'Header', 'footer' => 'Footer', 'headings' => 'Headings', 'text' => 'Aam likhai', 'links' => 'Links', 'buttons' => 'Buttons', 'cards' => 'Cards aur dabbe', 'inputs' => 'Form ke boxes']),
-                        \Filament\Forms\Components\Select::make('size')->label('Likhai ka size')->options([13 => 'Chota', 16 => 'Darmiyana', 20 => 'Bara', 28 => 'Bohat bara', 40 => 'Sab se bara']),
+                        $num('size', 'Likhai ka size', 8, 80, 'px'),
                         ColorPicker::make('color')->label('Likhai ka rang'),
                         ColorPicker::make('bg')->label('Peeche ka rang'),
                         ColorPicker::make('hover')->label('Mouse laane par rang'),

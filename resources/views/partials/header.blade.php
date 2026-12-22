@@ -48,5 +48,5 @@ foreach ($s['styles'] ?? [] as $r) {
 <style>
 @if(preg_match('/^#[0-9a-fA-F]{6}$/', (string) ($s['bar_bg'] ?? '')))html body header{background:{{ $s['bar_bg'] }}!important}@endif
 @if((int) ($s['bar_h'] ?? 0))html body header>div{min-height:{{ (int) $s['bar_h'] }}px;align-content:center;padding-top:4px;padding-bottom:4px}@endif
-@if(in_array($s['bar_w'] ?? '', ['900px', '1200px', '1500px', '100%']))html body header>div{max-width:{{ $s['bar_w'] }}!important}@endif
+@if((int) ($s['bar_w'] ?? 0) >= 300)html body header>div{max-width:{{ (int) $s['bar_w'] }}px!important}@endif
 </style>
