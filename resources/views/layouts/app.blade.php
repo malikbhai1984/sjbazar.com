@@ -7,6 +7,7 @@
 <script src="https://cdn.tailwindcss.com"></script>
 @php $b = \App\Support\Home::get()['brand']; $b = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $b) ? $b : '#047857'; @endphp
 <style>.bg-emerald-700,.bg-emerald-600{background-color:{{ $b }}!important}.text-emerald-700,.text-emerald-800{color:{{ $b }}!important}.border-emerald-600{border-color:{{ $b }}!important}</style>
+@include('partials.theme')
 </head>
 <body class="bg-slate-50 text-slate-900">
 <header class="bg-white border-b-4 border-emerald-600">
@@ -14,7 +15,7 @@
 <a href="{{ route("home") }}" class="text-xl font-bold text-emerald-700">{{ \App\Support\Home::get()['site_name'] }}</a>
 @php $hm = \App\Support\Home::get(); @endphp
 <div class="flex flex-wrap items-center gap-3 text-sm">
-@if($hm['menu_cats'])<details class="relative"><summary class="cursor-pointer font-medium">Categories</summary><div class="absolute z-30 mt-2 max-h-[70vh] w-[min(90vw,640px)] overflow-y-auto rounded-lg border bg-white p-4 shadow-lg" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">@foreach($navCategories as $c)<div><a class="block font-semibold" href="{{ route('category', $c->slug) }}">{{ $c->name }}</a>@foreach($c->children as $ch)<a class="block text-xs text-slate-600" href="{{ route('category', $ch->slug) }}">{{ $ch->name }}</a>@endforeach</div>@endforeach</div></details>@endif
+@if($hm['menu_cats'])<button type="button" onclick="document.body.classList.add('side-open')" class="font-bold">&#9776; Categories</button>@endif
 @foreach($hm['menu'] as $m)@if($m['show'] ?? true)<a href="{{ \App\Support\Home::url($m['url'] ?? '') }}" class="font-medium hover:text-emerald-700">{{ $m['label'] ?? '' }}</a>@endif @endforeach
 </div>
 <nav class="flex flex-wrap items-center gap-2 text-sm sm:gap-3">
@@ -25,7 +26,6 @@
 @else
 <a href="{{ route("login") }}" class="text-slate-700 hover:text-emerald-700" onclick="openOlxAuthModal();return false;">Login</a>
 <a href="{{ route("register") }}" class="text-slate-700 hover:text-emerald-700">Register</a>
-<a href="{{ route('seller.create') }}" class="rounded-full bg-emerald-700 px-4 py-2 font-bold text-white">Ad lagayen</a>
 @endauth
 
 </nav>
@@ -42,5 +42,6 @@
 </main>
 @include('partials.olx-auth-modal')
 @include('partials.footer')
+@include('partials.sidebar')
 </body>
 </html>

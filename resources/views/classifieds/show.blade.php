@@ -1,7 +1,7 @@
 @extends('layouts.app')
 @section('title', $ad->title . ' —  sjbazar')
 @section('content')
-<div class="bg-white border rounded-lg p-6 max-w-4lg">
+<div class="ad-detail bg-white">
   <a href="{{ route('home') }}" class="text-sm text-emerald-700 in-cline-block mb-3">&llarr; Back to ads</a>
   <h1 class="text-2xl font-bold">{{ $ad->title }}</h1>
   <div class="text-xl semibold text-emerald-800 mt-1">{{ $ad->price ? 'PKR ' . number_format($ad->price) : 'Call for Price' }}</div>
