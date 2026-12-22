@@ -2,7 +2,9 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\Category;
 use App\Support\Home;
+use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
@@ -20,7 +22,12 @@ class HomeSettings extends Page
 
     public function mount(): void
     {
-        $this->form->fill(Home::get());
+        $d = Home::get();
+        $d['cat_list'] = Category::whereNull('parent_id')->orderBy('sort_order')->get()->map(fn ($c) => [
+            'id' => $c->id, 'name' => $c->name, 'keep' => $c->icon, 'is_active' => (bool) $c->is_active,
+            'icon' => $c->icon && ! str_starts_with($c->icon, 'http') ? $c->icon : null,
+        ])->all();
+        $this->form->fill($d);
     }
 
     public function form(Schema $schema): Schema
@@ -30,6 +37,21 @@ class HomeSettings extends Page
         $box = fn (string $title, array $fields) => \Filament\Schemas\Components\Section::make($title)->schema($fields)->columns(2)->collapsible();
 
         return $schema->statePath('data')->components([
+            $box('0. Categories (image lagayen, naam badlen, upar neeche karen, nayi banayen, hatayen)', [
+                Repeater::make('cat_list')->hiddenLabel()->columnSpanFull()->columns(3)
+                    ->schema([
+                        Hidden::make('id'), Hidden::make('keep'),
+                        TextInput::make('name')->label('Naam')->required()->maxLength(60),
+                        FileUpload::make('icon')->label('Image')->disk('public')->directory('categories')->image()->maxSize(1024),
+                        Toggle::make('is_active')->label('Dikhayen')->default(true),
+                    ])
+                    ->itemLabel(fn (array $state): string => $state['name'] ?? 'Nayi category')
+                    ->addActionLabel('Nayi category')->reorderable()->collapsible(),
+            ]),
+            $box('6. Website ka naam aur rang', [
+                TextInput::make('site_name')->label('Website ka naam')->maxLength(40),
+                ColorPicker::make('brand')->label('Main rang'),
+            ]),
             $box('1. Page ki tarteeb (pakar kar upar neeche karen)', [
                 Repeater::make('sections')->hiddenLabel()->columnSpanFull()->columns(3)
                     ->schema([
@@ -62,11 +84,46 @@ class HomeSettings extends Page
         ]);
     }
 
+    private function saveCategories(array $rows): int
+    {
+        if (! $rows) return 0;
+        $ids = [];
+        foreach (array_values($rows) as $i => $row) {
+            $cat = ! empty($row['id']) ? Category::find($row['id']) : null;
+            $cat ??= new Category(['parent_id' => null]);
+            $icon = $row['icon'] ?? null;
+            $icon = (is_array($icon) ? (reset($icon) ?: null) : $icon) ?: (str_starts_with((string) ($row['keep'] ?? ''), 'http') ? $row['keep'] : null);
+            if ($cat->exists && $cat->icon && ! str_starts_with($cat->icon, 'http') && $cat->icon !== $icon) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($cat->icon);
+            }
+            if (! $cat->exists) {
+                $base = \Illuminate\Support\Str::slug($row['name']) ?: 'category';
+                $slug = $base;
+                for ($n = 2; Category::where('slug', $slug)->exists(); $n++) $slug = $base.'-'.$n;
+                $cat->slug = $slug;
+            }
+            $cat->fill(['name' => $row['name'], 'icon' => $icon, 'is_active' => (bool) ($row['is_active'] ?? true), 'sort_order' => $i + 1])->save();
+            $ids[] = $cat->id;
+        }
+        $skipped = 0;
+        Category::whereNull('parent_id')->whereNotIn('id', $ids)->get()->each(function ($c) use (&$skipped) {
+            if ($c->ads()->exists() || $c->children()->exists()) { $skipped++; return; }
+            $c->delete();
+        });
+        return $skipped;
+    }
+
     public function save(): void
     {
         $data = $this->form->getState();
+$skipped = $this->saveCategories($data['cat_list'] ?? []);
+        unset($data['cat_list']);
         $data['sections'] = array_values($data['sections']);
         file_put_contents(storage_path('app/home.json'), json_encode($data));
         Notification::make()->title('Save ho gaya')->success()->send();
+        if ($skipped) {
+            Notification::make()->title("$skipped category hati nahi: un mein ads ya sub categories hain")->warning()->send();
+        }
+        $this->mount();
     }
 }
