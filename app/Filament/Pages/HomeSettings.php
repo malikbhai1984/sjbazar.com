@@ -54,7 +54,26 @@ abstract class HomeSettings extends Page
     public function form(Schema $schema): Schema
     {
         $names = ['banner' => 'Banner / Heading', 'categories' => 'Categories', 'search' => 'Search', 'ads' => 'Ads'];
-        $num = fn (string $n, string $label, int $min, int $max, string $unit = '') => TextInput::make($n)->label($label)->numeric()->integer()->minValue($min)->maxValue($max)->suffix($unit ?: null);
+        $presets = [
+            'radius' => [0 => 'Seedhe kone', 8 => 'Thore gol', 14 => 'Gol', 24 => 'Bohat gol'],
+            'font' => [14 => 'Chota', 16 => 'Darmiyana', 18 => 'Bara'],
+            'wide' => [1000 => 'Tang', 1200 => 'Darmiyana', 1400 => 'Chaura', 1600 => 'Bohat chaura'],
+            'banner_h' => [150 => 'Chota', 250 => 'Darmiyana', 350 => 'Bara', 450 => 'Bohat bara'],
+            'side_w' => [200 => 'Patla', 250 => 'Darmiyana', 300 => 'Chaura'],
+            'icon' => [40 => 'Chota', 64 => 'Darmiyana', 80 => 'Bara', 100 => 'Bohat bara'],
+            'ad_h' => [130 => 'Chhoti', 176 => 'Darmiyani', 220 => 'Bari', 300 => 'Bohat bari'],
+            'ads' => [1 => '1 ad', 2 => '2 ads', 3 => '3 ads', 4 => '4 ads', 5 => '5 ads', 6 => '6 ads'],
+            'mobile' => [1 => '1 ad', 2 => '2 ads'],
+            'per_page' => [6 => '6 ads', 12 => '12 ads', 24 => '24 ads', 48 => '48 ads'],
+            'ad_limit' => [0 => 'Koi limit nahi', 1 => '1 ad', 3 => '3 ads', 5 => '5 ads', 10 => '10 ads', 20 => '20 ads', 50 => '50 ads'],
+            'limit_days' => [1 => '1 din', 7 => '7 din', 15 => '15 din', 30 => '30 din', 90 => '90 din'],
+            'expire_days' => [0 => 'Kabhi nahi', 15 => '15 din', 30 => '30 din', 60 => '60 din', 90 => '90 din'],
+            'near_km' => [2 => '2 km', 5 => '5 km', 10 => '10 km', 20 => '20 km'],
+            'width' => [50 => 'Aadhi', 75 => 'Teen chauthai', 100 => 'Poori'],
+            'space' => [0 => 'Nahi', 16 => 'Thori', 32 => 'Darmiyani', 64 => 'Zyada'],
+        ];
+        $num = fn (string $n, string $label, int $min, int $max, string $unit = '') => \Filament\Forms\Components\Select::make($n)->label($label)
+            ->options(fn ($state) => filled($state) && ! isset($presets[$n][(int) $state]) ? $presets[$n] + [(int) $state => trim($state.' '.$unit)] : $presets[$n]);
         $box = fn (string $title, array $fields) => \Filament\Schemas\Components\Section::make($title)->schema($fields)->columns(2)->collapsible();
 
         $pages = ['/' => 'Home page', '/about' => 'About Us', '/contact' => 'Contact Us', '/terms' => 'Terms of Use', '/privacy' => 'Privacy Policy', '/post-ad' => 'Ad lagayen', '/login' => 'Login', '/register' => 'Register', '/my-ads' => 'Meri ads', '/saved-ads' => 'Saved ads'];
@@ -86,7 +105,7 @@ abstract class HomeSettings extends Page
                         Toggle::make('is_active')->label('Dikhayen')->default(true),
                     ])
                     ->itemLabel(fn (array $state): string => $state['name'] ?? 'Nayi category')
-                    ->addActionLabel('Nayi category')->reorderable()->collapsible(),
+                    ->addActionLabel('+ Nayi category')->reorderable()->collapsible()->collapsed(),
             ]),
             'menu' => $box('Upar ka menu', [
                 Toggle::make('menu_cats')->label('Upar "Categories" button dikhayen')->columnSpanFull(),
@@ -125,7 +144,7 @@ abstract class HomeSettings extends Page
                         $num('space', 'Neeche khali jagah', 0, 100, 'px')->placeholder('0'),
                     ])
                     ->itemLabel(fn (array $state): string => $names[$state['key'] ?? ''] ?? 'Section')
-                    ->addable(false)->deletable(false)->reorderable()->collapsible(),
+                    ->addable(false)->deletable(false)->reorderable()->collapsible()->collapsed(),
             ]),
             'banner' => $box('Banner aur heading', [
                 TextInput::make('title')->label('Heading')->maxLength(150),
