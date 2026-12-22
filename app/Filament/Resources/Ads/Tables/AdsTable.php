@@ -31,6 +31,7 @@ class AdsTable
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
+                \Filament\Tables\Filters\TrashedFilter::make()->label('Delete hui ads'),
                 SelectFilter::make('status')->options(['pending' => 'Pending', 'active' => 'Active', 'sold' => 'Sold', 'expired' => 'Expired', 'rejected' => 'Rejected']),
                 SelectFilter::make('city_id')->relationship('city', 'name')->label('City'),
                 TernaryFilter::make('is_featured')->label('Featured'),
@@ -43,6 +44,9 @@ class AdsTable
                     ->visible(fn ($record): bool => $record->status !== 'active')
                     ->action(fn ($record) => $record->update(['status' => 'active'])),
                 EditAction::make(),
+                \Filament\Actions\DeleteAction::make(),
+                \Filament\Actions\RestoreAction::make(),
+                \Filament\Actions\ForceDeleteAction::make()->label('Hamesha ke liye delete'),
             ])
             ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
     }

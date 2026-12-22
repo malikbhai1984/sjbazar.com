@@ -8,12 +8,22 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ad extends Model
 {
+    use \Illuminate\Database\Eloquent\SoftDeletes;
+
     protected $fillable = ['user_id', 'category_id', 'city_id', 'area_id', 'title', 'slug', 'price', 'is_negotiable', 'condition', 'description', 'category_values', 'contact_phone', 'status', 'is_featured', 'expires_at'];
     protected $casts = ['is_negotiable' => 'boolean', 'is_featured' => 'boolean',
             'category_values' => 'array', 'expires_at' => 'datetime'];
     protected static function booted(): void
     {
+        $log = fn (string $what) => fn (Ad $ad) => Activity::create(['user_id' => $ad->user_id, 'action' => $what, 'detail' => "#{$ad->id} {$ad->title}"]);
+        static::created($log('Ad lagayi'));
+        static::updated(function (Ad $ad) use ($log) {
+            if ($ad->wasChanged('deleted_at')) return;
+            $log($ad->wasChanged('status') ? "Ad {$ad->status}" : 'Ad badli')($ad);
+        });
+        static::deleted($log('Ad delete hui'));
         static::deleting(function (Ad $ad) {
+            if (! $ad->isForceDeleting()) return;
             foreach ($ad->images as $image) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($image->path);
             }

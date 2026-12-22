@@ -113,6 +113,7 @@ abstract class HomeSettings extends Page
             'approve' => $box('Nayi ads ki manzoori', [
                 $num('ad_limit', 'Ek user kitni ads laga sake (0 = koi limit nahi)', 0, 1000)->placeholder('5'),
                 $num('limit_days', 'Kitne din mein', 1, 365)->placeholder('30'),
+                $num('expire_days', 'Ad kitne din baad expire ho (0 = kabhi nahi)', 0, 3650)->placeholder('0'),
                 Toggle::make('auto_approve')->label('Nayi ad khud live ho jaye (admin ki manzoori ke baghair)')->columnSpanFull(),
             ]),
             'cards' => $box('Ad cards', [
@@ -149,7 +150,7 @@ abstract class HomeSettings extends Page
         }
         $skipped = 0;
         Category::whereNull('parent_id')->whereNotIn('id', $ids)->get()->each(function ($c) use (&$skipped) {
-            if ($c->ads()->exists() || $c->children()->exists()) { $skipped++; return; }
+            if ($c->ads()->withTrashed()->exists() || $c->children()->exists()) { $skipped++; return; }
             $c->delete();
         });
         return $skipped;

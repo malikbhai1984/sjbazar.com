@@ -60,7 +60,7 @@ class SellerAdController extends Controller
         $set = \App\Support\Home::get();
         $max = (int) ($set['ad_limit'] ?? 5);
         $days = (int) ($set['limit_days'] ?? 30);
-        if ($max > 0 && Ad::where('user_id', Auth::id())->where('created_at', '>=', now()->subDays($days))->count() >= $max) {
+        if ($max > 0 && Ad::withTrashed()->where('user_id', Auth::id())->where('created_at', '>=', now()->subDays($days))->count() >= $max) {
             return back()->withInput()->withErrors(['title' => "Aap $days din mein $max ads laga sakte hain. Limit poori ho gayi hai."]);
         }
         if ($name = trim((string) $request->input('new_category'))) {

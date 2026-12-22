@@ -12,6 +12,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \App\Models\User::created(fn ($u) => \App\Models\Activity::create(['user_id' => $u->id, 'action' => 'Account bana', 'detail' => $u->email]));
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \App\Models\Activity::create(['user_id' => $e->user->getAuthIdentifier(), 'action' => 'Login', 'detail' => request()->ip()]));
+        $days = (int) (\App\Support\Home::get()['expire_days'] ?? 0);
+        if ($days > 0 && ! app()->runningInConsole() && \Illuminate\Support\Facades\Cache::add('ads-expire', 1, 3600)) {
+            \App\Models\Ad::where('status', 'active')->where('created_at', '<', now()->subDays($days))->update(['status' => 'expired']);
+        }
         View::composer("*", function ($view) {
             static $navCategories = null;
             if ($navCategories === null) {

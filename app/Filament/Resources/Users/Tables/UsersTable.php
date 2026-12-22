@@ -19,6 +19,8 @@ class UsersTable
                 TextColumn::make('email')
                     ->label('Email address')
                     ->searchable(),
+                TextColumn::make('total')->label('Kul ads')->state(fn ($record) => \App\Models\Ad::withTrashed()->where('user_id', $record->id)->count()),
+                TextColumn::make('gone')->label('Delete hui')->state(fn ($record) => \App\Models\Ad::onlyTrashed()->where('user_id', $record->id)->count()),
                 TextColumn::make('email_verified_at')
                     ->dateTime()
                     ->sortable(),
@@ -35,6 +37,7 @@ class UsersTable
                 //
             ])
             ->recordActions([
+                \Filament\Actions\Action::make('detail')->label('Poori detail')->slideOver()->modalSubmitAction(false)->modalContent(fn ($record) => view('filament.user-detail', ['user' => $record])),
                 EditAction::make(),
             ])
             ->toolbarActions([
