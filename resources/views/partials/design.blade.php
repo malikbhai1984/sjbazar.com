@@ -8,7 +8,7 @@ $hero = preg_replace('/["\\\\<>\r\n]/', '', (string) (($s['hero'] ?? '') ?: 'Pak
 <style>
 html{font-size:{{ $n('font', 16) }}px}
 body{background:{{ $col('page_bg', '#f4f7f6') }}!important}
-main,header>div{max-width:{{ $n('wide', 1200) }}px!important}
+main,header>div,footer>div{max-width:{{ $n('wide', 1200) }}px!important;margin-left:auto!important;margin-right:auto!important}
 .ad-grid>a,.home-side{background:{{ $col('card_bg', '#ffffff') }}!important;border-radius:{{ $n('radius', 14) }}px!important}
 .ad-grid>a{transition:transform .15s,box-shadow .15s}
 .ad-grid>a:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(0,30,20,.16)!important}
