@@ -14,16 +14,20 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Schema;
 
-class HomeSettings extends Page
+abstract class HomeSettings extends Page
 {
     protected string $view = 'filament.pages.home-settings';
 
     public ?array $data = [];
 
+    protected static string | \UnitEnum | null $navigationGroup = 'Home Page';
+
+    protected array $boxes = [];
+
     public function mount(): void
     {
         $d = Home::get();
-        $d['cat_list'] = Category::whereNull('parent_id')->orderBy('sort_order')->get()->map(fn ($c) => [
+        if (in_array('categories', $this->boxes)) $d['cat_list'] = Category::whereNull('parent_id')->orderBy('sort_order')->get()->map(fn ($c) => [
             'id' => $c->id, 'name' => $c->name, 'keep' => $c->icon, 'is_active' => (bool) $c->is_active,
             'icon' => $c->icon && ! str_starts_with($c->icon, 'http') ? $c->icon : null,
         ])->all();
@@ -36,8 +40,8 @@ class HomeSettings extends Page
         $num = fn (string $n, string $label, int $min, int $max, string $unit = '') => TextInput::make($n)->label($label)->numeric()->integer()->minValue($min)->maxValue($max)->suffix($unit ?: null);
         $box = fn (string $title, array $fields) => \Filament\Schemas\Components\Section::make($title)->schema($fields)->columns(2)->collapsible();
 
-        return $schema->statePath('data')->components([
-            $box('0. Categories (image lagayen, naam badlen, upar neeche karen, nayi banayen, hatayen)', [
+        $all = [
+            'categories' => $box('Categories (image lagayen, naam badlen, upar neeche karen, nayi banayen, hatayen)', [
                 Repeater::make('cat_list')->hiddenLabel()->columnSpanFull()->columns(3)
                     ->schema([
                         Hidden::make('id'), Hidden::make('keep'),
@@ -48,7 +52,7 @@ class HomeSettings extends Page
                     ->itemLabel(fn (array $state): string => $state['name'] ?? 'Nayi category')
                     ->addActionLabel('Nayi category')->reorderable()->collapsible(),
             ]),
-            $box('7. Upar ka menu (header)', [
+            'menu' => $box('Upar ka menu (header)', [
                 Toggle::make('menu_cats')->label('"Categories" dropdown dikhayen (saari categories aur sub categories)')->columnSpanFull(),
                 Repeater::make('menu')->label('Extra menu links (logo ke saath dikhte hain, upar neeche karen)')->columnSpanFull()->columns(3)
                     ->schema([
@@ -58,7 +62,7 @@ class HomeSettings extends Page
                     ])
                     ->itemLabel(fn (array $state): string => $state['label'] ?? 'Naya link')->addActionLabel('Naya link')->reorderable()->collapsible(),
             ]),
-            $box('8. Neeche ka footer', [
+            'footer' => $box('Neeche ka footer', [
                 TextInput::make('footer_cats')->label('Footer mein kitni categories (0 = nahi)')->numeric()->integer()->minValue(0)->maxValue(12),
                 TextInput::make('footer_text')->label('Neeche ki line (khali = © saal naam)')->maxLength(150),
                 Repeater::make('footer_cols')->label('Footer ke columns (upar neeche karen)')->columnSpanFull()
@@ -71,11 +75,11 @@ class HomeSettings extends Page
                     ])
                     ->itemLabel(fn (array $state): string => $state['title'] ?? 'Naya column')->addActionLabel('Naya column')->reorderable()->collapsible(),
             ]),
-            $box('6. Website ka naam aur rang', [
+            'brand' => $box('Website ka naam aur rang', [
                 TextInput::make('site_name')->label('Website ka naam')->maxLength(40),
                 ColorPicker::make('brand')->label('Main rang'),
             ]),
-            $box('1. Page ki tarteeb (pakar kar upar neeche karen)', [
+            'order' => $box('Page ki tarteeb (pakar kar upar neeche karen)', [
                 Repeater::make('sections')->hiddenLabel()->columnSpanFull()->columns(3)
                     ->schema([
                         Hidden::make('key'),
@@ -86,25 +90,27 @@ class HomeSettings extends Page
                     ->itemLabel(fn (array $state): string => $names[$state['key'] ?? ''] ?? 'Section')
                     ->addable(false)->deletable(false)->reorderable()->collapsible(),
             ]),
-            $box('2. Banner aur heading', [
+            'banner' => $box('Banner aur heading', [
                 TextInput::make('title')->label('Heading')->maxLength(150),
                 $num('banner_h', 'Banner ki unchai', 80, 600, 'px')->required(),
                 FileUpload::make('banner')->label('Banner image')->disk('public')->directory('home')->image()->maxSize(2048)->columnSpanFull(),
             ]),
-            $box('3. Categories', [
+            'catsize' => $box('Categories', [
                 $num('cats', 'Ek line mein (computer)', 2, 10)->required(),
                 $num('icon', 'Image ka size', 32, 120, 'px')->required(),
             ]),
-            $box('5. Nayi ads ki manzoori', [
+            'approve' => $box('Nayi ads ki manzoori', [
                 Toggle::make('auto_approve')->label('Nayi ad khud live ho jaye (admin ki manzoori ke baghair)')->columnSpanFull(),
             ]),
-            $box('4. Ad cards', [
+            'cards' => $box('Ad cards', [
                 $num('ads', 'Ek line mein (computer)', 1, 6)->required(),
                 $num('mobile', 'Ek line mein (mobile)', 1, 2)->required(),
                 $num('ad_h', 'Photo ki unchai', 100, 400, 'px')->required(),
                 $num('per_page', 'Ek page par kitni ads', 1, 60)->required(),
             ]),
-        ]);
+        ];
+
+        return $schema->statePath('data')->components(array_values(array_intersect_key($all, array_flip($this->boxes))));
     }
 
     private function saveCategories(array $rows): int
@@ -141,7 +147,8 @@ class HomeSettings extends Page
         $data = $this->form->getState();
 $skipped = $this->saveCategories($data['cat_list'] ?? []);
         unset($data['cat_list']);
-        $data['sections'] = array_values($data['sections']);
+        if (isset($data['sections'])) $data['sections'] = array_values($data['sections']);
+        $data = array_merge(Home::get(), $data);
         file_put_contents(storage_path('app/home.json'), json_encode($data));
         Notification::make()->title('Save ho gaya')->success()->send();
         if ($skipped) {

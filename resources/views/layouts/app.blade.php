@@ -9,7 +9,7 @@
 <style>.bg-emerald-700,.bg-emerald-600{background-color:{{ $b }}!important}.text-emerald-700,.text-emerald-800{color:{{ $b }}!important}.border-emerald-600{border-color:{{ $b }}!important}</style>
 </head>
 <body class="bg-slate-50 text-slate-900">
-<header class="bg-white border-b">
+<header class="bg-white border-b-4 border-emerald-600">
 <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
 <a href="{{ route("home") }}" class="text-xl font-bold text-emerald-700">{{ \App\Support\Home::get()['site_name'] }}</a>
 @php $hm = \App\Support\Home::get(); @endphp
@@ -25,7 +25,7 @@
 @else
 <a href="{{ route("login") }}" class="text-slate-700 hover:text-emerald-700" onclick="openOlxAuthModal();return false;">Login</a>
 <a href="{{ route("register") }}" class="text-slate-700 hover:text-emerald-700">Register</a>
-@auth<a href="{{ route('seller.create') }}" class="bg-emerald-700 text-white px-3 py-1.5 rounded font-medium">Post Ad</a>@endauth
+<a href="{{ route('seller.create') }}" class="rounded-full bg-emerald-700 px-4 py-2 font-bold text-white">Ad lagayen</a>
 @endauth
 
 </nav>

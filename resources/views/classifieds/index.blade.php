@@ -8,22 +8,22 @@
 @continue(! $sec['show'])
 <div class="home-sec mx-auto" style="width:{{ (int)($sec['width'] ?? 100) }}%;margin-bottom:{{ (int)($sec['space'] ?? 0) }}px">
 @if($sec['key'] === 'banner' && ($home['title'] || $home['banner']))
-<div class="mb-6 text-center">
-  @if($home['banner'])<img src="{{ asset('storage/'.$home['banner']) }}" alt="" class="home-banner w-full rounded-lg mb-2 object-cover">@endif
-  @if($home['title'])<h1 class="text-2xl font-bold">{{ $home['title'] }}</h1>@endif
+<div class="relative mb-6 overflow-hidden rounded-2xl bg-emerald-700">
+  @if($home['banner'])<img src="{{ asset('storage/'.$home['banner']) }}" alt="" class="home-banner block w-full object-cover">@else<div class="home-banner"></div>@endif
+  @if($home['title'])<div class="absolute inset-0 flex items-end p-5 sm:p-8" style="background:linear-gradient(transparent 30%,rgba(0,0,0,.6))"><h1 class="max-w-xl text-2xl font-extrabold text-white sm:text-4xl">{{ $home['title'] }}</h1></div>@endif
 </div>
 @elseif($sec['key'] === 'categories')
 <div class="mb-6">@include('partials.olx-category-bar')</div>
 @elseif($sec['key'] === 'search')
-<form method="GET" class="bg-white p-4 rounded-lg shadow-sm border mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
-  <input type="text" name="q" value="{{ request('q') }}" placeholder="Search mobiles, cars..." class="border rounded px-3 py-2">
-  <select name="city" class="border rounded px-3 py-2">
+<form method="GET" class="mb-8 grid grid-cols-2 gap-2 rounded-2xl border-2 border-emerald-600 bg-white p-2 md:grid-cols-4">
+  <input type="text" name="q" value="{{ request('q') }}" placeholder="Mobile, car, ghar talash karen" class="col-span-2 min-w-0 rounded-lg bg-slate-100 px-3 py-3 md:col-span-1">
+  <select name="city" class="min-w-0 rounded-lg bg-slate-100 px-3 py-3">
     <option value="">All Cities</option>
     @foreach($cities as $c)
       <option value="{{ $c->slug }}" @selected(request('city') === $c->slug)>{{ $c->name }}</option>
     @endforeach
   </select>
-  <select name="category" class="border rounded px-3 py-2 text-sm">
+  <select name="category" class="min-w-0 rounded-lg bg-slate-100 px-3 py-3 text-sm">
   <option value="">All Categories</option>
   @foreach($navCategories as $parent)
     <optgroup label="{{ $parent->name }}">
@@ -34,13 +34,14 @@
     </optgroup>
   @endforeach
 </select>
-  <button class="bg-emerald-700 text-white rounded px-4 py-2 font-medium">Search</button>
+  <button class="col-span-2 rounded-lg bg-emerald-700 px-4 py-3 font-bold text-white md:col-span-1">Search</button>
 </form>
 @elseif($sec['key'] === 'ads')
 <div class="mb-6">
-<div class="ad-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+<h2 class="mb-3 text-xl font-bold">Taza ads</h2>
+<div class="ad-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
 @forelse($ads as $ad)
-  <a href="{{ route('ads.show', $ad->slug) }}" class="bg-white border rounded-lg overflow-hidden hover:shadow-md">
+  <a href="{{ route('ads.show', $ad->slug) }}" class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-emerald-600 hover:shadow-lg">
     @php $img = $ad->images->first()?->path; @endphp
     <div class="h-44 bg-slate-100 flex items-center justify-center">
       @if($img)
@@ -49,10 +50,10 @@
         <span class="text-slate-400 text-sm">No Photo</span>
       @endif
     </div>
-    <div class="p-3">
-      <div class="font-bold text-emerald-800">{{ $ad->price ? 'PKR ' . number_format($ad->price) : 'Call for Price' }}</div>
-      <div class="font-medium truncate">{{ $ad->title }}</div>
-      <div class="text-xs text-slate-500 mt-1">{{ $ad->city?->name }}@if($ad->area) · {{ $ad->area->name }}@endif</div>
+    <div class="flex flex-1 flex-col p-3">
+      <div class="text-lg font-extrabold text-emerald-800">{{ $ad->price ? 'PKR ' . number_format($ad->price) : 'Call for Price' }}</div>
+      <div class="line-clamp-2 text-sm">{{ $ad->title }}</div>
+      <div class="mt-auto pt-2 text-xs text-slate-500">{{ $ad->city?->name }}@if($ad->area) · {{ $ad->area->name }}@endif</div>
     </div>
   </a>
 @empty
