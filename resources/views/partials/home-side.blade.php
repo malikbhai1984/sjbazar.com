@@ -15,12 +15,12 @@
   @foreach($navCategories as $c)
     @php $src = $c->icon ? (str_starts_with($c->icon, 'http') ? $c->icon : \Illuminate\Support\Facades\Storage::url($c->icon)) : null; @endphp
     @if($c->children->count())
-      <details><summary>@if($src)<img src="{{ $src }}" alt="" onerror="this.remove()">@endif{{ $c->name }}</summary>
+      <details><summary>{{ $c->name }}</summary>
         <a href="{{ route('category', $c->slug) }}">Sab {{ $c->name }}</a>
         @foreach($c->children as $ch)<a href="{{ route('category', $ch->slug) }}">{{ $ch->name }}</a>@endforeach
       </details>
     @else
-      <a class="one" href="{{ route('category', $c->slug) }}">@if($src)<img src="{{ $src }}" alt="" onerror="this.remove()">@endif{{ $c->name }}</a>
+      <a class="one" href="{{ route('category', $c->slug) }}">{{ $c->name }}</a>
     @endif
   @endforeach
 </aside>
