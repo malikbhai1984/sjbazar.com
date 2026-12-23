@@ -20,7 +20,7 @@ class AdsTable
             ->columns([
                 TextColumn::make('id')->label('Ad ID')->searchable()->sortable(),
                 TextColumn::make('user_id')->label('User ID')->searchable(),
-                TextColumn::make('reports')->badge()->color('danger')->state(fn ($record) => \App\Models\Report::where('ad_id', $record->id)->count() ?: null),
+                TextColumn::make('reports')->badge()->color('danger')->state(function ($record) { $n = \App\Models\Report::where('ad_id', $record->id)->count(); return $n ? ($n >= 10 ? $n.' URGENT' : (string) $n) : null; }),
                 TextColumn::make('title')->searchable()->sortable()->limit(40),
                 TextColumn::make('category.name')->searchable()->sortable(),
                 TextColumn::make('city.name')->searchable()->sortable(),
@@ -46,7 +46,8 @@ class AdsTable
                     ->modalContent(fn ($record) => new \Illuminate\Support\HtmlString(\App\Models\Report::where('ad_id', $record->id)->latest()->get()->map(function ($r) {
                         $u = \App\Models\User::find($r->user_id);
                         $age = $u ? (int) $u->created_at->diffInDays(now()) : null;
-                        return '<p>User #'.$r->user_id.' ('.($u ? e($u->email).', account '.$age.' din purana'.($age < 3 ? ' <b style="color:#dc2626">NAYA</b>' : '') : 'account delete ho chuka').'): <b>'.e($r->reason).'</b> '.e($r->note).'</p>';
+                        $same = $r->ip ? \App\Models\Report::where('ad_id', $r->ad_id)->where('ip', $r->ip)->count() : 0;
+                        return '<p>'.($same > 1 ? '<b style="color:#dc2626">Ek hi IP se '.$same.' reports</b> — ' : '').'User #'.$r->user_id.' ('.($u ? e($u->email).', account '.$age.' din purana'.($age < 3 ? ' <b style="color:#dc2626">NAYA</b>' : '') : 'account delete ho chuka').'): <b>'.e($r->reason).'</b> '.e($r->note).'</p>';
                     })->implode('')))
                     ->modalSubmitActionLabel('Ad theek hai, reports saaf karen')
                     ->action(function ($record) { \App\Models\Report::where('ad_id', $record->id)->delete(); if ($record->status === 'pending' && ! \App\Models\User::find($record->user_id)?->blocked_at) $record->update(['status' => 'active']); }),

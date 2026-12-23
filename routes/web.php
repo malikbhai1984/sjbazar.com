@@ -91,10 +91,10 @@ Route::post('/ads/{ad}/report', function (\Illuminate\Http\Request $r, \App\Mode
     $v = $r->validate(['reason' => ['required', \Illuminate\Validation\Rule::in(\App\Models\Report::REASONS)], 'note' => 'nullable|string|max:255']);
     $user = $r->user();
     abort_if($user->blocked_at || $ad->user_id === $user->id, 403);
-    \App\Models\Report::updateOrCreate(['ad_id' => $ad->id, 'user_id' => $user->id], $v);
+    \App\Models\Report::updateOrCreate(['ad_id' => $ad->id, 'user_id' => $user->id], $v + ['ip' => $r->ip()]);
     \App\Models\Activity::create(['user_id' => $user->id, 'action' => 'Ad report ki', 'detail' => "#{$ad->id} {$v['reason']}"]);
     $max = (int) (\App\Support\Home::get()['report_limit'] ?? 5);
-    if ($max > 0 && \App\Models\Report::where('ad_id', $ad->id)->count() >= $max) {
+    if ($max > 0 && \App\Models\Report::trusted($ad->id) >= $max) {
         \App\Models\Ad::where('id', $ad->id)->where('status', 'active')->update(['status' => 'pending']);
         return redirect('/')->with('status', 'Shukriya. Ad jaanch ke liye chhupa di gayi hai.');
     }

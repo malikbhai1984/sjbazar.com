@@ -27,7 +27,7 @@ class Ad extends Model
             if (! $user || $user->email === 'shahidjamshaid@live.com') return;
             abort_if($user->blocked_at, 403, 'Aap ka account block hai.');
             $max = (int) (\App\Support\Home::get()['report_limit'] ?? 5);
-            if ($max > 0 && $ad->exists && $ad->status === 'active' && Report::where('ad_id', $ad->id)->count() >= $max) $ad->status = 'pending';
+            if ($max > 0 && $ad->exists && $ad->status === 'active' && Report::trusted($ad->id) >= $max) $ad->status = 'pending';
         });
         static::created($log('Ad lagayi'));
         static::updated(function (Ad $ad) use ($log) {
