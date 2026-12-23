@@ -43,9 +43,13 @@ class AdsTable
             ->recordActions([
                 \Filament\Actions\Action::make('why')->label('Reports')->color('danger')
                     ->visible(fn ($record) => \App\Models\Report::where('ad_id', $record->id)->exists())
-                    ->modalContent(fn ($record) => new \Illuminate\Support\HtmlString(\App\Models\Report::where('ad_id', $record->id)->latest()->get()->map(fn ($r) => '<p>User #'.$r->user_id.': <b>'.e($r->reason).'</b> '.e($r->note).'</p>')->implode('')))
+                    ->modalContent(fn ($record) => new \Illuminate\Support\HtmlString(\App\Models\Report::where('ad_id', $record->id)->latest()->get()->map(function ($r) {
+                        $u = \App\Models\User::find($r->user_id);
+                        $age = $u ? (int) $u->created_at->diffInDays(now()) : null;
+                        return '<p>User #'.$r->user_id.' ('.($u ? e($u->email).', account '.$age.' din purana'.($age < 3 ? ' <b style="color:#dc2626">NAYA</b>' : '') : 'account delete ho chuka').'): <b>'.e($r->reason).'</b> '.e($r->note).'</p>';
+                    })->implode('')))
                     ->modalSubmitActionLabel('Ad theek hai, reports saaf karen')
-                    ->action(function ($record) { \App\Models\Report::where('ad_id', $record->id)->delete(); $record->update(['status' => 'active']); }),
+                    ->action(function ($record) { \App\Models\Report::where('ad_id', $record->id)->delete(); if ($record->status === 'pending' && ! \App\Models\User::find($record->user_id)?->blocked_at) $record->update(['status' => 'active']); }),
                 Action::make('approve')
                     ->label('Approve')
                     ->icon('heroicon-o-check-circle')
