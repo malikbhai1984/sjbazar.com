@@ -15,11 +15,7 @@
       </select>
       <input type="number" name="min" value="{{ request('min') }}" placeholder="Min price" class="w-full border rounded px-2 py-1">
       <input type="number" name="max" value="{{ request('max') }}" placeholder="Max price" class="w-full border rounded px-2 py-1">
-      <select name="sort" class="w-full border rounded px-2 py-1">
-        <option value="">Newest</option>
-        <option value="low" @selected(request('sort') === 'low')>Price: low to high</option>
-        <option value="high" @selected(request('sort') === 'high')>Price: high to low</option>
-      </select>
+      <input type="hidden" name="sort" value="{{ request('sort') }}">
       <button class="w-full bg-emerald-700 text-white rounded py-1.5">Apply</button>
     </form>
   </aside>

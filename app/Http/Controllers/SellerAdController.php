@@ -44,7 +44,7 @@ class SellerAdController extends Controller
     }
     public function myAds(): View
     {
-        $ads = Ad::with(['city', 'category', 'images'])->where('user_id', Auth::id())->latest()->paginate(15);
+        $ads = Ad::with(['city', 'category', 'images'])->where('user_id', Auth::id())->tap(fn ($q) => \App\Support\Sort::apply($q))->paginate(15)->withQueryString();
         return view('seller.ads', compact('ads'));
     }
     public function create(): View
@@ -92,7 +92,7 @@ class SellerAdController extends Controller
     }
     private function categoryValues(Request $request, int $categoryId): array
     {
-        $names = CategoryField::where('category_id', $categoryId)->pluck('name')->all();
+        $names = CategoryField::whereIn('category_id', array_filter([$categoryId, Category::whereKey($categoryId)->value('parent_id')]))->pluck('name')->all();
         $input = $request->input('category_values', []);
         return collect(is_array($input) ? $input : [])
             ->only($names)
@@ -142,7 +142,7 @@ class SellerAdController extends Controller
         return back()->with('status', $msg);
     }
     public function savedAds(): View {
-        $ads = Ad::with(['city', 'category', 'images'])->whereHas('favorites', fn ($q) => $q->where('user_id', Auth::id()))->latest()->paginate(15);
+        $ads = Ad::with(['city', 'category', 'images'])->whereHas('favorites', fn ($q) => $q->where('user_id', Auth::id()))->tap(fn ($q) => \App\Support\Sort::apply($q))->paginate(15)->withQueryString();
         return view('seller.saved', compact('ads'));
     }
 }

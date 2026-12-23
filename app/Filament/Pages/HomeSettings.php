@@ -205,7 +205,7 @@ abstract class HomeSettings extends Page
                     ->addable(false)->deletable(false)->reorderable()->collapsible()->collapsed(),
             ]),
             'banner' => $box('Banner aur heading', [
-                TextInput::make('title')->label('Heading')->maxLength(150),
+                TextInput::make('title')->label('Heading (alag lines ke liye | lagayen)')->maxLength(150),
                 $num('banner_h', 'Banner ki unchai', 80, 600, 'px')->required(),
                 FileUpload::make('banner')->label('Banner image')->disk('public')->directory('home')->image()->maxSize(2048)->columnSpanFull(),
             ]),

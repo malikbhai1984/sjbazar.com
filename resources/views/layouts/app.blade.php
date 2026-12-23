@@ -20,6 +20,7 @@
         <main class="max-w-6xl mx-auto px-4 py-6">
 @if(session("status"))<div class="mb-4 p-3 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">{{ session("status") }}</div>@endif
 @if($errors->any())<div class="mb-4 p-3 rounded bg-red-50 border border-red-200 text-red-700 text-sm"><ul class="list-disc pl-5">@foreach($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
+@includeWhen(request()->is('c/*', 'near-me', 'my-ads', 'saved-ads'), 'partials.sort')
 @yield("content")
 </main>
 @include('partials.olx-auth-modal')

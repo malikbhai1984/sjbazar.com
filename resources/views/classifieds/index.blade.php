@@ -15,9 +15,9 @@
 @continue(! $sec['show'] || $sec['key'] === 'categories')
 <div class="home-sec mx-auto" style="width:{{ (int)($sec['width'] ?? 100) }}%;margin-bottom:{{ (int)($sec['space'] ?? 0) }}px">
 @if($sec['key'] === 'banner' && ($home['title'] || $home['banner']))
-<div class="relative mb-6 overflow-hidden rounded-2xl bg-emerald-700">
+<div class="relative mb-6 overflow-hidden rounded-2xl bg-emerald-700" style="min-height:260px">
   @if($home['banner'])<img src="{{ asset('storage/'.$home['banner']) }}" alt="" class="home-banner block w-full object-cover">@else<div class="home-banner"></div>@endif
-  @if($home['title'])<div class="absolute inset-0 flex items-end p-5 sm:p-8" style="background:linear-gradient(transparent 30%,rgba(0,0,0,.6))"><h1 class="max-w-xl text-2xl font-extrabold text-white sm:text-4xl">{{ $home['title'] }}</h1></div>@endif
+  @if($home['title'])<div class="absolute inset-0 flex items-center justify-center p-5 text-center" style="background:linear-gradient(135deg,rgba(4,120,87,.88),rgba(15,23,42,.8))"><h1 class="font-extrabold leading-tight text-white" style="font-size:clamp(1.9rem,5.5vw,3.8rem);text-shadow:0 3px 14px rgba(0,0,0,.4)">@foreach(explode('|', $home['title']) as $n => $t)<span class="block {{ $n === 1 ? 'text-amber-300' : '' }}">{{ trim($t) }}</span>@endforeach</h1></div>@endif
 </div>
 @elseif($sec['key'] === 'categories')
 <div class="mb-6">@include('partials.olx-category-bar')</div>
@@ -45,6 +45,7 @@
 </form>
 @elseif($sec['key'] === 'ads')
 <div class="mb-6">
+@include('partials.sort')
 <h2 class="mb-3 text-xl font-bold">Taza ads</h2>
 <div class="ad-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
 @forelse($ads as $ad)

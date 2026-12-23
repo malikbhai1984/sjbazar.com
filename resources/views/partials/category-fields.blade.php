@@ -1,5 +1,6 @@
 @foreach($fields as $f)
-<div data-field-category="{{ $f->category_id }}" hidden>
+@php $apply = \App\Models\Category::where('id', $f->category_id)->orWhere('parent_id', $f->category_id)->pluck('id')->implode(','); @endphp
+<div data-cats="{{ $apply }}" hidden>
   <label class="block text-xs font-medium text-slate-600 mb-1">{{ $f->name }}</label>
   @php $value = old('category_values.'.$f->name, data_get(isset($ad) ? $ad->category_values : [], $f->name)); @endphp
   @if($f->type === 'select' && $f->options)
@@ -17,8 +18,8 @@
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const category = document.querySelector('select[name="category_id"]');
-  const sync = () => document.querySelectorAll('[data-field-category]').forEach(box => {
-    const show = box.dataset.fieldCategory === category.value;
+  const sync = () => document.querySelectorAll('[data-cats]').forEach(box => {
+    const show = box.dataset.cats.split(',').includes(category.value);
     box.hidden = !show;
     box.querySelectorAll('input, select').forEach(el => el.disabled = !show);
   });

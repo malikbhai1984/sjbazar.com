@@ -59,7 +59,7 @@ Route::get('/c/{category:slug}', function (\App\Models\Category $category) {
         ->when((int) request('city'), fn ($q, $v) => $q->where('city_id', $v))
         ->when((int) request('min'), fn ($q, $v) => $q->where('price', '>=', $v))
         ->when((int) request('max'), fn ($q, $v) => $q->where('price', '<=', $v))
-        ->orderBy(...$sort)->paginate(18)->withQueryString();
+        ->tap(fn ($q) => \App\Support\Sort::apply($q))->paginate(18)->withQueryString();
     $parent = $category->parent ?? $category;
     $cities = \App\Models\City::whereIn('id', $counts->keys())->orderBy('name')->get();
     return view('classifieds.category', compact('category', 'parent', 'ads', 'cities', 'counts'));
@@ -81,7 +81,8 @@ Route::get('/near-me', function (\Illuminate\Http\Request $r) {
     if ($city && $dist(...$centres[$city->slug]) > 60) $city = null;
     $base = fn () => \App\Models\Ad::with(['city', 'area', 'images'])->where('status', 'active');
     $near = $base()->whereNotNull('lat')->get()->each(fn ($a) => $a->km = $dist($a->lat, $a->lng))->where('km', '<=', $km)->sortBy('km')->take(60);
-    $rest = $base()->whereNotIn('id', $near->pluck('id'))->when($city, fn ($q) => $q->where('city_id', $city->id))->latest()->take(60)->get();
+    $near = \App\Support\Sort::list($near);
+    $rest = $base()->whereNotIn('id', $near->pluck('id'))->when($city, fn ($q) => $q->where('city_id', $city->id))->tap(fn ($q) => \App\Support\Sort::apply($q))->take(60)->get();
 
     return view('near', compact('near', 'rest', 'city', 'km', 'options'));
 })->name('near');
