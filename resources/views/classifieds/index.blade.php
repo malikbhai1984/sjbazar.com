@@ -59,7 +59,7 @@
       @endif
     </div>
     <div class="flex flex-1 flex-col p-3">
-      <div class="text-lg font-extrabold text-emerald-800">{{ $ad->price ? 'PKR ' . number_format($ad->price) : 'Call for Price' }}</div>
+      <div class="text-lg font-extrabold text-emerald-800">@if($ad->is_featured)<span style="display:inline-block;background:#ffce32;color:#10231c;font-size:11px;font-weight:800;padding:2px 8px;border-radius:4px">&#9733; FEATURED</span><br>@endif{{ $ad->price ? 'PKR ' . number_format($ad->price) : 'Call for Price' }}</div>
       <div class="line-clamp-2 text-sm">{{ $ad->title }}</div>
       <div class="mt-auto pt-2 text-xs text-slate-500">{{ collect([$ad->area?->name, $ad->city?->name])->filter()->implode(", ") }}<br>{{ $ad->created_at?->diffForHumans() }}</div>
     </div>

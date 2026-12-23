@@ -23,7 +23,7 @@
     @forelse($ads as $ad)
       <a href="{{ route('ads.show', $ad->slug) }}" class="bg-white border rounded-lg overflow-hidden">
         @if($img = $ad->images->first()?->path)<img src="{{ asset('storage/'.$img) }}" alt="{{ $ad->title }}" class="w-full h-40 object-cover">@else<div class="h-40 bg-slate-100"></div>@endif
-        <div class="p-3"><b>{{ $ad->price ? 'PKR '.number_format($ad->price) : 'Call for Price' }}</b><div class="truncate">{{ $ad->title }}</div><div class="text-xs text-slate-500">{{ $ad->city?->name }}</div></div>
+        <div class="p-3"><b>@if($ad->is_featured)<span style="display:inline-block;background:#ffce32;color:#10231c;font-size:11px;font-weight:800;padding:2px 8px;border-radius:4px">&#9733; FEATURED</span><br>@endif{{ $ad->price ? 'PKR '.number_format($ad->price) : 'Call for Price' }}</b><div class="truncate">{{ $ad->title }}</div><div class="text-xs text-slate-500">{{ $ad->city?->name }}</div></div>
       </a>
     @empty
       <p>Is category mein abhi koi ad nahi.</p>

@@ -100,3 +100,11 @@ Route::post('/ads/{ad}/report', function (\Illuminate\Http\Request $r, \App\Mode
     }
     return back()->with('reported', true);
 })->middleware(['auth', 'throttle:5,60'])->name('ads.report');
+
+Route::get('/seller/{user}', function (\App\Models\User $user) {
+    abort_if($user->blocked_at, 404);
+    $ads = \App\Models\Ad::with(['city', 'area', 'images'])->where('user_id', $user->id)->where('status', 'active')
+        ->tap(fn ($q) => \App\Support\Sort::apply($q))->paginate(24)->withQueryString();
+
+    return view('classifieds.seller', compact('user', 'ads'));
+})->whereNumber('user')->name('seller.profile');

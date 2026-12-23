@@ -8,7 +8,7 @@
 @forelse($list as $ad)
   <a href="{{ route('ads.show', $ad->slug) }}" class="overflow-hidden rounded-xl border bg-white">
     <div class="h-44 bg-slate-100">@if($img = $ad->images->first()?->path)<img src="{{ asset('storage/'.$img) }}" alt="{{ $ad->title }}" class="h-full w-full object-cover">@endif</div>
-    <div class="p-3"><div class="text-lg font-bold">{{ $ad->price ? 'PKR '.number_format($ad->price) : 'Call for Price' }}</div><div>{{ $ad->title }}</div>
+    <div class="p-3"><div class="text-lg font-bold">@if($ad->is_featured)<span style="display:inline-block;background:#ffce32;color:#10231c;font-size:11px;font-weight:800;padding:2px 8px;border-radius:4px">&#9733; FEATURED</span><br>@endif{{ $ad->price ? 'PKR '.number_format($ad->price) : 'Call for Price' }}</div><div>{{ $ad->title }}</div>
     <div class="text-xs text-slate-500">{{ $ad->area?->name }} {{ $ad->city?->name }}@isset($ad->km), {{ number_format($ad->km, 1) }} km @endisset<br>{{ $ad->created_at?->diffForHumans() }}</div></div>
   </a>
 @empty

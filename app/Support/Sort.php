@@ -19,6 +19,8 @@ class Sort
             $query->orderByDesc('is_featured');
         }
 
+        if ($sort === '') $query->orderByDesc('is_featured');
+
         return $query->latest();
     }
 

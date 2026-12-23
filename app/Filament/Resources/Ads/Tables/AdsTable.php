@@ -41,6 +41,8 @@ class AdsTable
                 TernaryFilter::make('is_featured')->label('Featured'),
             ])
             ->recordActions([
+                \Filament\Actions\Action::make('feature')->label(fn ($record) => $record->is_featured ? 'Featured hatayen' : 'Featured karen')->color('warning')
+                    ->action(fn ($record) => $record->update(['is_featured' => ! $record->is_featured])),
                 \Filament\Actions\Action::make('why')->label('Reports')->color('danger')
                     ->visible(fn ($record) => \App\Models\Report::where('ad_id', $record->id)->exists())
                     ->modalContent(fn ($record) => new \Illuminate\Support\HtmlString(\App\Models\Report::where('ad_id', $record->id)->latest()->get()->map(function ($r) {
