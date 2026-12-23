@@ -26,6 +26,7 @@ class ClassifiedsController extends Controller
     {
         $ad = Ad::with(['user', 'city', 'area', 'category', 'images'])->where('slug', $slug)->where('status', 'active')->firstOrFail();
         $related = Ad::with(['city', 'images'])->where('status', 'active')->where('id', '!=', $ad->id)->where('category_id', $ad->category_id)->latest()->limit(4)->get();
-        return view('classifieds.show', compact('ad', 'related'));
+        $sellerAds = Ad::where('user_id', $ad->user_id)->where('status', 'active')->count();
+        return view('classifieds.show', compact('ad', 'related', 'sellerAds'));
     }
 }
