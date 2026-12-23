@@ -14,6 +14,7 @@ class UsersTable
     {
         return $table
             ->columns([
+                TextColumn::make('id')->label('User ID')->searchable()->sortable(),
                 TextColumn::make('name')
                     ->searchable(),
                 TextColumn::make('email')
@@ -37,6 +38,12 @@ class UsersTable
                 //
             ])
             ->recordActions([
+                \Filament\Actions\Action::make('block')->label(fn ($record) => $record->blocked_at ? 'Unblock' : 'Block')->color('danger')->requiresConfirmation()
+                    ->visible(fn ($record) => $record->email !== 'shahidjamshaid@live.com')
+                    ->action(function ($record) {
+                        $record->forceFill(['blocked_at' => $record->blocked_at ? null : now()])->save();
+                        if ($record->blocked_at) \App\Models\Ad::where('user_id', $record->id)->where('status', 'active')->update(['status' => 'rejected']);
+                    }),
                 \Filament\Actions\Action::make('detail')->label('Poori detail')->slideOver()->modalSubmitAction(false)->modalContent(fn ($record) => view('filament.user-detail', ['user' => $record])),
                 EditAction::make(),
             ])

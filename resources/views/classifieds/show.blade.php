@@ -45,5 +45,6 @@
   @endforeach
 </div>
 @endif
+@include('partials.safety')
 @endsection
 {{-- END --}}

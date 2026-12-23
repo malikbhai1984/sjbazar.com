@@ -22,6 +22,13 @@ class Ad extends Model
                 $ad->lat = round($lat, 3); $ad->lng = round($lng, 3);
             }
         });
+        static::saving(function (Ad $ad) {
+            $user = auth()->user();
+            if (! $user || $user->email === 'shahidjamshaid@live.com') return;
+            abort_if($user->blocked_at, 403, 'Aap ka account block hai.');
+            $max = (int) (\App\Support\Home::get()['report_limit'] ?? 5);
+            if ($max > 0 && $ad->exists && $ad->status === 'active' && Report::where('ad_id', $ad->id)->count() >= $max) $ad->status = 'pending';
+        });
         static::created($log('Ad lagayi'));
         static::updated(function (Ad $ad) use ($log) {
             if ($ad->wasChanged('deleted_at')) return;
