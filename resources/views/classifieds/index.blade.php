@@ -8,7 +8,7 @@
 @php $side = collect($home['sections'])->firstWhere('key', 'categories')['show'] ?? true; @endphp
 
 <div class="hero-brand-wrap" style="max-width:920px;margin:18px auto 24px;text-align:center;padding:8px 12px;background:transparent;border:0;box-shadow:none"><div style="font-size:clamp(26px,3.8vw,42px);font-weight:900;letter-spacing:0.06em;color:#0f172a;margin-bottom:14px">Janaydey.com</div><h1 class="hero-main" style="margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;line-height:1.15"><span style="padding:10px 22px;border-radius:16px;background:linear-gradient(135deg,#047857,#10b981);color:#ecfdf5;font-size:clamp(19px,2.8vw,30px);font-weight:800">Buy Anything</span><span style="padding:10px 22px;border-radius:16px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#fffbeb;font-size:clamp(19px,2.8vw,30px);font-weight:800">Sell Anything</span><span style="padding:10px 22px;border-radius:16px;background:linear-gradient(135deg,#0369a1,#38bdf8);color:#f0f9ff;font-size:clamp(19px,2.8vw,30px);font-weight:800">Discover</span></h1></div>
-<style>.hero-main{text-align:center;font-weight:800;font-size:clamp(32px,6vw,60px);line-height:1.15;margin:8px 0 24px;color:color-mix(in srgb,var(--b) 70%,#00140e)}main form[method=GET]::before,main form[method=GET]{background:#ffffff!important}</style>
+<style>.hero-main{text-align:center;font-weight:800;font-size:clamp(32px,6vw,60px);line-height:1.15;margin:8px 0 24px;color:color-mix(in srgb,var(--b) 70%,#00140e)}main form[method=GET]::before{display:none!important}main form[method=GET]{background:#ffffff!important}</style>
 <div class="home-wrap">
 @if($side)@include('partials.home-side')@endif
 <div class="home-main">
@@ -27,9 +27,8 @@
 @elseif($sec['key'] === 'ads')
 <div class="mb-6">
 @include('partials.sort')
-<h2 class="mb-3 text-xl font-bold">Taza ads</h2>
 <div class="ad-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-@forelse($ads as $ad)
+@forelse($g = $ads->getCollection()->sortBy(fn($a) => $a->category?->parent?->name ?? $a->category?->name)->values() as $ad) @include("classifieds._cathead")
   <a href="{{ route('ads.show', $ad->slug) }}" class="flex min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-slate-200 hover:shadow-lg">
     @php $img = $ad->images->first()?->path; @endphp
     <div class="h-44 bg-slate-100 flex items-center justify-center">

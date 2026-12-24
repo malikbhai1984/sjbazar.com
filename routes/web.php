@@ -110,8 +110,6 @@ Route::get('/seller/{user}', function (\App\Models\User $user) {
 
     return view('classifieds.seller', compact('user', 'ads'));
 })->whereNumber('user')->name('seller.profile');
-Route::get("/auth/{provider}",[App\Http\Controllers\SocialAuthController::class,"redirect"])->whereIn("provider",["google","facebook"])->name("social.redirect");
-Route::get("/auth/{provider}/callback",[App\Http\Controllers\SocialAuthController::class,"callback"])->whereIn("provider",["google","facebook"])->name("social.callback");
 
 Route::get('/sitemap.xml', function () {
     $xml = \Illuminate\Support\Facades\Cache::remember('seo.sitemap.xml', 3600, function () {
