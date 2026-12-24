@@ -10,6 +10,7 @@
 @include('partials.theme')
 @include('partials.look')
 @include('partials.design')
+<meta name="google-site-verification" content="0F-8YUlVjl0nCA0jzKUTtrAHvFbu5TXU2fa8BVw6E_M" />
 </head>
 <body class="bg-slate-50 text-slate-900">
 @include('partials.header')
