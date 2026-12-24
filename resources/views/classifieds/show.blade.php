@@ -32,7 +32,7 @@
       <p class="whitespace-pre-line text-slate-700">{{ $ad->description }}</p>
     </div>
   </div>
-  @include('classifieds._seller')
+  <div style='flex:1 1 280px;min-width:0'>@include('classifieds._seller')@include('classifieds._sameprice')</div>
 </div>
 @if($related->count())
 <h2 class="mb-3 mt-8 text-lg font-bold">Milti julti ads</h2>
