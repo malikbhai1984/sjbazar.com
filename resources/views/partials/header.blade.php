@@ -27,7 +27,7 @@ header .hb:hover{background:var(--h,rgba(255,255,255,.18))!important}
   @if($t === 'categories')<button type="button" class="hb {{ $look }}" style="{{ $css }}" onclick="document.body.classList.add('side-open')">{{ $text }}</button>
   @elseif($t === 'near')<button type="button" class="hb {{ $look }}" style="{{ $css }}" onclick="navigator.geolocation.getCurrentPosition(p=>location.href='{{ url('/near-me') }}?lat='+p.coords.latitude.toFixed(3)+'&lng='+p.coords.longitude.toFixed(3),()=>alert('Location ki ijazat dein'))">{{ $text }}</button>
   @elseif($t === 'logout')<form method="POST" action="{{ route('logout') }}">@csrf<button class="hb {{ $look }}" style="{{ $css }}">{{ $text }}</button></form>
-  @else<a href="{{ $href }}" class="hb {{ $look }}" style="{{ $css }}" @if($t === 'login') onclick="if(window.openOlxAuthModal){openOlxAuthModal();return false}" @endif>{{ $text }}</a>
+  @else<a href="{{ $href }}" class="hb {{ $look }}" style="{{ $css }}" @if($t === 'login') onclick="if(window.openOlxAuthModal){openOlxAuthModal('login');return false}" @elseif($t === 'register') onclick="if(window.openOlxAuthModal){openOlxAuthModal('register');return false}" @endif>{{ $text }}</a>
   @endif
 @endforeach
 </div>
