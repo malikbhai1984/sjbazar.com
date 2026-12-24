@@ -22,11 +22,28 @@ class ClassifiedsController extends Controller
         $categories = Category::whereNull('parent_id')->where('is_active', true)->orderBy('sort_order')->get();
         return view('classifieds.index', compact('ads', 'cities', 'categories'));
     }
-    public function show(string $slug): View
+    public function show(string $slug): \Illuminate\Http\Response|\Illuminate\Contracts\View\View
     {
-        $ad = Ad::with(['user', 'city', 'area', 'category', 'images'])->where('slug', $slug)->where('status', 'active')->firstOrFail();
-        $related = Ad::with(['city', 'images'])->where('status', 'active')->where('id', '!=', $ad->id)->where('category_id', $ad->category_id)->latest()->limit(4)->get();
+        $ad = Ad::with(['user', 'city', 'area', 'category', 'images'])
+            ->where('slug', $slug)
+            ->first();
+
+        if (! $ad || $ad->status !== 'active') {
+            return response()
+                ->view('classifieds.ad-gone', ['ad' => $ad], 410)
+                ->header('X-Robots-Tag', 'noindex, nofollow');
+        }
+
+        $related = Ad::with(['city', 'images'])
+            ->where('status', 'active')
+            ->where('id', '!=', $ad->id)
+            ->where('category_id', $ad->category_id)
+            ->latest()
+            ->limit(4)
+            ->get();
+
         $sellerAds = Ad::where('user_id', $ad->user_id)->where('status', 'active')->count();
+
         return view('classifieds.show', compact('ad', 'related', 'sellerAds'));
     }
 }
