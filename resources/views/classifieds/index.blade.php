@@ -6,7 +6,7 @@
 <style>.home-banner{height:{{ (int) $home['banner_h'] }}px}.cat-grid .w-14{width:{{ (int) $home['icon'] }}px;height:{{ (int) $home['icon'] }}px}.cat-grid .w-11{width:80%;height:80%}.ad-grid .h-44{height:{{ (int) $home['ad_h'] }}px}@media(min-width:640px) and (max-width:1023px){.ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}@media(max-width:1023px){.home-sec{width:100%!important}}</style>
 @php $side = collect($home['sections'])->firstWhere('key', 'categories')['show'] ?? true; @endphp
 @include('partials.strip')
-<h1 class="hero-main">{!! nl2br(e(($home['hero_main'] ?? '') ?: "Buy Anything\nSell Anything\nShop Worldwide")) !!}</h1>
+<div class="hero-brand-wrap" style="text-align:center"><div style="font-size:13px;font-weight:800;letter-spacing:0.22em;text-transform:uppercase;color:#fbbf24;margin-bottom:4px">Janaydey.com</div><h1 class="hero-main" style="margin:0;line-height:1.15">@php $hl = preg_split("/\r\n|\r|\n/", trim(str_replace("Shop Worldwide", "Discover", ($home['hero_main'] ?? "") ?: "Buy Anything\nSell Anything\nDiscover"))); $cols = ["#34d399","#fbbf24","#38bdf8"]; @endphp @foreach($hl as $i => $line)<span style="display:block;color:{{ $cols[$i % 3] }}">{{ $line }}</span>@endforeach</h1></div>
 <style>.hero-main{text-align:center;font-weight:800;font-size:clamp(32px,6vw,60px);line-height:1.15;margin:8px 0 24px;color:color-mix(in srgb,var(--b) 70%,#00140e)}main form[method=GET]::before{display:none}</style>
 <div class="home-wrap">
 @if($side)@include('partials.home-side')@endif
