@@ -24,6 +24,9 @@
         <p class="text-center text-xs text-slate-600">New to janaydey.com? <button type="button" onclick="switchAuthMode('register')" class="font-bold text-emerald-800 underline">Create an account</button></p>
       </div>
       <div id="authRegisterPanel" class="hidden space-y-3">
+        <a href="{{ route('social.redirect', 'google') }}" class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"><span class="font-extrabold text-rose-600">G</span>Register with Google</a>
+        <a href="{{ route('social.redirect', 'facebook') }}" class="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"><span class="font-extrabold text-blue-600">f</span>Register with Facebook</a>
+        <div class="text-center text-xs text-slate-400">Or</div>
         <form method="POST" action="{{ route('register') }}" class="space-y-2.5">@csrf
           <input type="text" name="name" required placeholder="Full Name" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
           <input type="email" name="email" required placeholder="Email" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
