@@ -114,10 +114,35 @@ Route::get("/auth/{provider}",[App\Http\Controllers\SocialAuthController::class,
 Route::get("/auth/{provider}/callback",[App\Http\Controllers\SocialAuthController::class,"callback"])->whereIn("provider",["google","facebook"])->name("social.callback");
 
 Route::get('/sitemap.xml', function () {
-    $urls = [['loc' => url('/'), 'priority' => '1.0', 'changefreq' => 'daily']];
-    if (class_exists(\App\Models\Category::class)) { foreach (\App\Models\Category::query()->where('is_active', true)->get() as $cat) { $urls[] = ['loc' => url('/?category=' . urlencode($cat->slug)), 'priority' => '0.8', 'changefreq' => 'daily']; } }
-    if (class_exists(\App\Models\City::class)) { foreach (\App\Models\City::query()->get() as $city) { $urls[] = ['loc' => url('/?city=' . urlencode($city->slug)), 'priority' => '0.7', 'changefreq' => 'daily']; } }
-    if (class_exists(\App\Models\Ad::class)) { foreach (\App\Models\Ad::query()->latest('updated_at')->limit(500)->get() as $ad) { $urls[] = ['loc' => url('/ads/' . ($ad->slug ?? $ad->id)), 'lastmod' => optional($ad->updated_at)->toAtomString(), 'priority' => '0.6', 'changefreq' => 'weekly']; } }
-    $xml = view('seo.sitemap', compact('urls'))->render();
+    $xml = \Illuminate\Support\Facades\Cache::remember('seo.sitemap.xml', 3600, function () {
+        $urls = [
+            [
+                'loc' => url('/'),
+                'lastmod' => now()->toAtomString(),
+                'priority' => '1.0',
+                'changefreq' => 'daily',
+            ],
+        ];
+
+        if (class_exists(\App\Models\Ad::class)) {
+            $ads = \App\Models\Ad::query()
+                ->where('status', 'active')
+                ->latest('updated_at')
+                ->limit(500)
+                ->get();
+
+            foreach ($ads as $ad) {
+                $urls[] = [
+                    'loc' => url('/ads/' . ($ad->slug ?? $ad->id)),
+                    'lastmod' => optional($ad->updated_at)->toAtomString(),
+                    'priority' => '0.8',
+                    'changefreq' => 'daily',
+                ];
+            }
+        }
+
+        return view('seo.sitemap', compact('urls'))->render();
+    });
+
     return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
 });
