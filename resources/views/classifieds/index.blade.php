@@ -13,7 +13,7 @@
 @if($side)@include('partials.home-side')@endif
 <div class="home-main">
 @foreach($home['sections'] as $sec)
-@continue(! $sec['show'] || $sec['key'] === 'categories')
+@continue(! $sec['show'] || in_array($sec['key'], ['categories', 'banner'], true))
 <div class="home-sec mx-auto" style="width:{{ (int)($sec['width'] ?? 100) }}%;margin-bottom:{{ (int)($sec['space'] ?? 0) }}px">
 @if($sec['key'] === 'banner' && ($home['title'] || $home['banner']))
 <div class="relative mb-6 overflow-hidden rounded-2xl bg-white" style="min-height:260px">
