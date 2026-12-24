@@ -17,7 +17,7 @@
         <div class="text-center text-xs text-slate-400">Or</div>
         <form method="POST" action="{{ route('login') }}" class="space-y-2.5">@csrf
           <input type="email" name="email" required placeholder="Email" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
-          <input type="password" name="password" required placeholder="Password" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
+          <div style="position:relative"><input type="password" name="password" required placeholder="Password" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" style="padding-right:40px"><button type="button" onclick="togglePwd(this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:16px;">👁</button></div>
           <button type="submit" class="w-full rounded-xl bg-emerald-950 py-2.5 text-sm font-bold text-amber-300">Login with Email</button>
         </form>
         @if (Route::has('login.phone'))<a href="{{ route('login.phone') }}" class="block w-full rounded-xl border border-emerald-900/20 bg-emerald-50 py-2 text-center text-sm font-semibold text-emerald-950">Login with Phone</a>@endif
@@ -30,8 +30,8 @@
         <form method="POST" action="{{ route('register') }}" class="space-y-2.5">@csrf
           <input type="text" name="name" required placeholder="Full Name" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
           <input type="email" name="email" required placeholder="Email" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
-          <input type="password" name="password" required placeholder="Password" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
-          <input type="password" name="password_confirmation" required placeholder="Confirm Password" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm">
+          <div style="position:relative"><input type="password" name="password" required placeholder="Password" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" style="padding-right:40px"><button type="button" onclick="togglePwd(this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:16px;">👁</button></div>
+          <div style="position:relative"><input type="password" name="password_confirmation" required placeholder="Confirm Password" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm" style="padding-right:40px"><button type="button" onclick="togglePwd(this)" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:0;cursor:pointer;font-size:16px;">👁</button></div>
           <button type="submit" class="w-full rounded-xl bg-amber-400 py-2.5 text-sm font-extrabold text-emerald-950">Create Account</button>
         </form>
         <p class="text-center text-xs text-slate-600">Already have an account? <button type="button" onclick="switchAuthMode('login')" class="font-bold text-emerald-800 underline">Login here</button></p>
@@ -46,3 +46,4 @@ function closeOlxAuthModal(){const el=document.getElementById('olxAuthModal');if
 document.addEventListener('click',e=>{const el=document.getElementById('olxAuthModal');if(el&&e.target===el)closeOlxAuthModal();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeOlxAuthModal();});
 </script>
+<script>function togglePwd(b){var i=b.previousElementSibling;if(i.type==="password"){i.type="text";b.textContent="🙈";}else{i.type="password";b.textContent="👁";}}</script>
