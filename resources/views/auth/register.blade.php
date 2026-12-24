@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Register — sjbazar')
+@section('title', 'Register — janaydey.com')
 @section('content')
 <div class="mx-auto max-w-md my-6 overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200">
   <div class="bg-gradient-to-br from-emerald-800 to-emerald-600 px-8 py-6 text-center text-white">

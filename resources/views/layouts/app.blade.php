@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>@yield("title", "sjbazar — Pakistan Classifieds")</title>
+<title>@yield("title", "janaydey.com — Pakistan Classifieds")</title>
 <script src="https://cdn.tailwindcss.com"></script>
 @php $b = \App\Support\Home::get()['brand']; $b = preg_match('/^#[0-9a-fA-F]{6}$/', (string) $b) ? $b : '#047857'; @endphp
 <style>.bg-emerald-700,.bg-emerald-600{background-color:{{ $b }}!important}.text-emerald-700,.text-emerald-800{color:{{ $b }}!important}.border-emerald-600{border-color:{{ $b }}!important}</style>

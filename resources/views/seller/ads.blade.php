@@ -1,5 +1,5 @@
 @extends("layouts.app")
-@section("title", "My Ads — sjbazar")
+@section("title", "My Ads — janaydey.com")
 @section("content")
 <div class="flex items-center justify-between mb-4"><h1 class="text-2xl font-bold">My Ads</h1><a href="{{ route("seller.create") }}" class="bg-emerald-700 text-white px-4 py-2 rounded text-sm font-medium">+ Post New Ad</a></div>
 <div class="bg-white border rounded-lg divide-y">

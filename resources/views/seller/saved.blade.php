@@ -1,5 +1,5 @@
 @extends("layouts.app")
-@section("title", "Saved Ads — sjbazar")
+@section("title", "Saved Ads — janaydey.com")
 @section("content")
 <h1 class="text-2xl font-bold mb-4">Saved Ads</h1>
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'sjbazar — Buy & Sell in Pakistan')
+@section('title', 'janaydey.com — Buy & Sell in Pakistan')
 @section('content')
 @php $home = \App\Support\Home::get(); @endphp
 <style>.ad-grid{grid-template-columns:repeat({{ (int) $home['mobile'] }},minmax(0,1fr))!important}@media(min-width:1024px){.ad-grid{grid-template-columns:repeat({{ (int) $home['ads'] }},minmax(0,1fr))!important}}</style>

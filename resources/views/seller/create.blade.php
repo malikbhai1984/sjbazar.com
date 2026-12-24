@@ -1,5 +1,5 @@
 @extends("layouts.app")
-@section("title", "Post an Ad — sjbazar")
+@section("title", "Post an Ad — janaydey.com")
 @section("content")
 <form method="POST" action="{{ route("seller.store") }}" enctype="multipart/form-data" class="max-w-2xl mx-auto bg-white border rounded-lg p-6 space-y-4">
 @csrf

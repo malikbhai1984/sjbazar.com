@@ -65,7 +65,7 @@ Route::get('/c/{category:slug}', function (\App\Models\Category $category) {
     return view('classifieds.category', compact('category', 'parent', 'ads', 'cities', 'counts'));
 })->name('category');
 
-Route::view('/about', 'page', ['title' => 'About Us', 'body' => 'sjbazar Pakistan ki online classified ads website hai.'])->name('about');
+Route::view('/about', 'page', ['title' => 'About Us', 'body' => 'janaydey.com Pakistan ki online classified ads website hai.'])->name('about');
 Route::view('/contact', 'page', ['title' => 'Contact Us', 'body' => 'Rabtay ki maloomat jald yahan di jayen gi.'])->name('contact');
 Route::view('/terms', 'page', ['title' => 'Terms of Use', 'body' => 'Sirf sachi aur qanooni ads post karen. Ghalat ad hata di jayegi.'])->name('terms');
 Route::view('/privacy', 'page', ['title' => 'Privacy Policy', 'body' => 'Hum aap ka naam, email aur ad ki maloomat account aur ads chalane ke liye rakhte hain. Ad par diya gaya phone number sab ko nazar aata hai.'])->name('privacy');

@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', $ad->title.' — sjbazar')
+@section('title', $ad->title.' — janaydey.com')
 @section('content')
 @php
   $cat = $ad->category; $par = $cat?->parent;
