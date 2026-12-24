@@ -141,7 +141,7 @@ abstract class HomeSettings extends Page
                     ->itemLabel(fn (array $state): string => ($state['title'] ?? 'Naya column').' ('.count($state['links'] ?? []).' links)')
                     ->addActionLabel('+ Naya column')->collapsible()->collapsed(),
                 \Filament\Forms\Components\Select::make('footer_cats')->label('Categories wale column mein kitni categories')->options([0 => 'Column band', 4 => '4', 5 => '5', 6 => '6', 8 => '8', 10 => '10', 12 => '12']),
-                TextInput::make('footer_text')->label('Sab se neeche ki line')->placeholder('© 2026 sjbazar')->maxLength(150),
+                TextInput::make('footer_text')->label('Sab se neeche ki line')->placeholder('© 2026 janaydey.com')->maxLength(150),
             ]),
             'header' => $box('Header ki har cheez', [
                 ColorPicker::make('bar_bg')->label('Header (patti) ka rang'),
