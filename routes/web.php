@@ -69,8 +69,8 @@ Route::get('/c/{category:slug}', function (\App\Models\Category $category) {
 
 Route::view('/about', 'page', ['title' => 'About Us', 'body' => 'janaydey.com Pakistan ki online classified ads website hai.'])->name('about');
 Route::view('/contact', 'page', ['title' => 'Contact Us', 'body' => 'Rabtay ki maloomat jald yahan di jayen gi.'])->name('contact');
-Route::view('/terms', 'page', ['title' => 'Terms of Use', 'body' => 'Sirf sachi aur qanooni ads post karen. Ghalat ad hata di jayegi.'])->name('terms');
-Route::view('/privacy', 'page', ['title' => 'Privacy Policy', 'body' => 'Hum aap ka naam, email aur ad ki maloomat account aur ads chalane ke liye rakhte hain. Ad par diya gaya phone number sab ko nazar aata hai.'])->name('privacy');
+Route::view('/terms', 'legal.terms')->name('terms');
+Route::view('/privacy', 'legal.privacy-policy')->name('privacy');
 
 Route::get('/near-me', function (\Illuminate\Http\Request $r) {
     $v = $r->validate(['lat' => 'required|numeric|between:-90,90', 'lng' => 'required|numeric|between:-180,180', 'km' => 'nullable|integer|between:1,100']);
@@ -144,3 +144,4 @@ Route::get('/sitemap.xml', function () {
 
     return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
 });
+Route::view('/data-deletion', 'legal.data-deletion')->name('data-deletion');
