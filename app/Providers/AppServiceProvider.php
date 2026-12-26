@@ -12,6 +12,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        \App\Models\User::creating(function ($u) {
+            $c = request()->input('signup_city');
+            if ($c && \App\Models\City::where('name', $c)->exists()) $u->signup_city = $c;
+        });
         \App\Models\User::created(fn ($u) => \App\Models\Activity::create(['user_id' => $u->id, 'action' => 'Account bana', 'detail' => $u->email]));
         \Illuminate\Support\Facades\Event::listen(\Illuminate\Auth\Events\Login::class, fn ($e) => \App\Models\Activity::create(['user_id' => $e->user->getAuthIdentifier(), 'action' => 'Login', 'detail' => request()->ip()]));
         $days = (int) (\App\Support\Home::get()['expire_days'] ?? 0);
