@@ -1,0 +1,3 @@
+<input type="hidden" name="lat" id="lat" value="{{ old('lat') }}"><input type="hidden" name="lng" id="lng" value="{{ old('lng') }}">
+<div><button type="button" class="border px-4 py-2" onclick="const s=document.getElementById('gps-s');if(!navigator.geolocation){s.textContent='Is browser mein location nahi hai';return}s.textContent='Location li ja rahi hai...';navigator.geolocation.getCurrentPosition(p=>{lat.value=p.coords.latitude;lng.value=p.coords.longitude;s.textContent='Location lag gayi'},()=>s.textContent='Location nahi mili. Browser mein ijazat dein.')">&#128205; Cheez ki location lagayen</button>
+<span id="gps-s" class="text-sm text-slate-600">Jahan cheez mojood hai wahan se dabayein, taake qareeb ke buyers ko nazar aaye.</span></div>

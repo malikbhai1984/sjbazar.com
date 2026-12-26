@@ -16,3 +16,15 @@
 </div>
 <div class="mt-4">{{ $ads->links() }}</div>
 @endsection
+
+@if (session('ad_posted') || session('status') || request()->boolean('posted'))
+<script>
+  if (typeof gtag === 'function') {
+    gtag('event', 'conversion', {
+        'send_to': 'AW-18658146767/LTknCLTXmdUdEM_z8sBF',
+        'value': 1.0,
+        'currency': 'PKR'
+    });
+  }
+</script>
+@endif
