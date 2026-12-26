@@ -88,7 +88,7 @@ class SellerAdController extends Controller
                 AdImage::create(['ad_id' => $ad->id, 'path' => $path, 'sort_order' => $i]);
             }
         }
-        return redirect()->route('seller.ads')->with('status', 'Ad submitted for review.');
+        return redirect()->route('seller.ads')->with(['status' => 'Ad submitted for review.', 'ad_posted' => 1]);
     }
     private function categoryValues(Request $request, int $categoryId): array
     {

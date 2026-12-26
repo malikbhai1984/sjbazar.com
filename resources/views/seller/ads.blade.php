@@ -17,7 +17,7 @@
 <div class="mt-4">{{ $ads->links() }}</div>
 @endsection
 
-@if (session('ad_posted') || session('status') || request()->boolean('posted'))
+@if (session('ad_posted') || request()->boolean('posted'))
 <script>
   if (typeof gtag === 'function') {
     gtag('event', 'conversion', {
