@@ -11,6 +11,15 @@
 @include('partials.look')
 @include('partials.design')
 <meta name="google-site-verification" content="0F-8YUlVjl0nCA0jzKUTtrAHvFbu5TXU2fa8BVw6E_M" />
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-H72Q4HW5R1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag("js", new Date());
+  gtag("config", "G-H72Q4HW5R1");
+</script>
 </head>
 <body class="bg-slate-50 text-slate-900">
 @include('partials.header')
