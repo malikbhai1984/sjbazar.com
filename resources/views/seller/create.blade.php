@@ -3,7 +3,7 @@
 @section("content")
 <form method="POST" action="{{ route("seller.store") }}" enctype="multipart/form-data" class="max-w-2xl mx-auto bg-white border rounded-lg p-6 space-y-4">
 @csrf
-@include('partials.gps')@include('partials.post-steps')
+@include('partials.gps')@include('partials.post-steps')@include('partials.post-help')
 <h1 class="text-2xl font-bold">Post an Ad</h1>
 <input type="text" name="title" value="{{ old("title") }}" placeholder="Ad Title (e.g. iPhone 15 Pro 256GB)" required class="w-full border rounded px-3 py-2">
 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
