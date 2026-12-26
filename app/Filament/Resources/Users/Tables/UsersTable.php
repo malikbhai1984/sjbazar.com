@@ -20,6 +20,7 @@ class UsersTable
                 TextColumn::make('email')
                     ->label('Email address')
                     ->searchable(),
+TextColumn::make('shehar')->label('City')->state(fn ($record) => \App\Models\Ad::withTrashed()->where('user_id', $record->id)->get()->map(fn ($a) => $a->city?->name)->filter()->unique()->implode(', ') ?: 'Ad nahi lagayi'),
                 TextColumn::make('total')->label('Kul ads')->state(fn ($record) => \App\Models\Ad::withTrashed()->where('user_id', $record->id)->count()),
                 TextColumn::make('gone')->label('Delete hui')->state(fn ($record) => \App\Models\Ad::onlyTrashed()->where('user_id', $record->id)->count()),
                 TextColumn::make('email_verified_at')
