@@ -36,6 +36,7 @@ class AdsTable
             ->filters([
                 \Filament\Tables\Filters\Filter::make('reported')->label('Sirf report hui ads')->query(fn ($query) => $query->whereIn('id', \App\Models\Report::select('ad_id'))),
                 \Filament\Tables\Filters\TrashedFilter::make()->label('Delete hui ads'),
+SelectFilter::make('mahina')->label('Mahina')->options(fn () => collect(range(0, 23))->map(fn ($i) => now()->startOfMonth()->subMonths($i))->mapWithKeys(fn ($d) => [$d->format('Y-m') => $d->format('F Y')])->all())->default(now()->format('Y-m'))->query(fn ($query, array $data) => ($data['value'] ?? null) ? $query->whereYear('created_at', substr($data['value'], 0, 4))->whereMonth('created_at', substr($data['value'], 5, 2)) : $query),
                 SelectFilter::make('status')->options(['pending' => 'Pending', 'active' => 'Active', 'sold' => 'Sold', 'expired' => 'Expired', 'rejected' => 'Rejected']),
                 SelectFilter::make('city_id')->relationship('city', 'name')->label('City'),
                 TernaryFilter::make('is_featured')->label('Featured'),
@@ -64,6 +65,6 @@ class AdsTable
                 \Filament\Actions\RestoreAction::make(),
                 \Filament\Actions\ForceDeleteAction::make()->label('Hamesha ke liye delete'),
             ])
-            ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make()])]);
+            ->toolbarActions([BulkActionGroup::make([DeleteBulkAction::make(), \Filament\Actions\RestoreBulkAction::make()])]);
     }
 }
