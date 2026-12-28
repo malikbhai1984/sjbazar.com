@@ -61,6 +61,7 @@ Route::get('/c/{category:slug}', function (\App\Models\Category $category) {
         ->when((int) request('city'), fn ($q, $v) => $q->where('city_id', $v))
         ->when((int) request('min'), fn ($q, $v) => $q->where('price', '>=', $v))
         ->when((int) request('max'), fn ($q, $v) => $q->where('price', '<=', $v))
+        ->when(trim((string) request('brand')), fn ($q, $v) => $q->where(fn ($w) => $w->where('title', 'like', "%$v%")->orWhere('category_values', 'like', '%'.($v === 'iPhone' ? 'Apple' : $v).'%')))
         ->tap(fn ($q) => \App\Support\Sort::apply($q))->paginate(18)->withQueryString();
     $parent = $category->parent ?? $category;
     $cities = \App\Models\City::whereIn('id', $counts->keys())->orderBy('name')->get();

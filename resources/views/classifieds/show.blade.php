@@ -19,7 +19,7 @@
     <div class="rounded-xl border bg-white p-5">
       <div class="text-3xl font-extrabold text-emerald-700">@if($ad->is_featured)<span style="display:inline-block;background:#ffce32;color:#10231c;font-size:11px;font-weight:800;padding:2px 8px;border-radius:4px">&#9733; FEATURED</span><br>@endif{{ $ad->price ? 'Rs '.number_format($ad->price) : 'Call for Price' }}@if($ad->is_negotiable)<span class="ml-2 text-sm font-medium text-slate-500">(Negotiable)</span>@endif</div>
       <h1 class="mt-1 text-xl font-bold">{{ $ad->title }}</h1>
-      <div class="mt-1 text-sm text-slate-500">{{ $ad->city?->name }} · {{ $ad->created_at->diffForHumans() }}</div>
+      <div class="mt-1 text-sm text-slate-500">{{ $ad->area?->name ? $ad->area->name.", " : "" }}{{ $ad->city?->name }} · {{ $ad->created_at->diffForHumans() }}</div>
     </div>
     <div class="rounded-xl border bg-white p-5">
       <h2 class="mb-3 text-lg font-bold">Details</h2>
