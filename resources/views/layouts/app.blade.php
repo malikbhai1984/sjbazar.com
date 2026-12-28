@@ -20,12 +20,8 @@
   gtag("js", new Date());
   gtag("config", "G-H72Q4HW5R1");
 @if (session("ad_posted"))
-  gtag("event", "ad_posted", {
-    event_category: "classifieds",
-    event_label: "seller_store",
-    currency: "PKR",
-    value: 1
-  });
+  window.dataLayer.push({event:"ad_posted",event_category:"classifieds",event_label:"seller_store",currency:"PKR",value:1});
+  if (typeof gtag === "function") gtag("event", "ad_posted", {event_category:"classifieds",event_label:"seller_store",currency:"PKR",value:1});
 @endif
 </script>
 </head>
