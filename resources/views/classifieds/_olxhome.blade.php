@@ -3,6 +3,9 @@
 <input type="search" name="q" placeholder="Cars, Mobile Phones aur bohat kuch talash karein...">
 <button>🔍 Search</button>
 </form>
+@if(file_exists(public_path('images/jd-banner.jpg')))
+<img src="{{ asset('images/jd-banner.jpg') }}" alt="janaydey.com - Buy, Sell, Discover" style="display:block;width:100%;max-width:640px;height:auto;margin:0 auto 18px;border-radius:12px">
+@endif
 @php $em = ['mobiles'=>'📱','vehicles'=>'🚗','property-for-sale'=>'🏠','property-for-rent'=>'🔑','electronics-home-appliances'=>'📷','bikes'=>'🏍️','business-industrial-agriculture'=>'🚜','services'=>'🛠️','jobs'=>'💼','animals'=>'🐓','furniture-home-decor'=>'🛋️','fashion-beauty'=>'👗','books-sports-hobbies'=>'📚','kids'=>'🧸']; @endphp
 <div class="ox-g">
 @foreach($navCategories ?? [] as $k)

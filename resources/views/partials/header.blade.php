@@ -24,6 +24,10 @@ header .hb:hover{background:var(--h,rgba(255,255,255,.18))!important}
   $href = $t === 'logo' ? route('home') : ($t === 'link' ? \App\Support\Home::url($it['url'] ?? '') : (isset($routes[$t]) && Route::has($routes[$t]) ? route($routes[$t]) : url($t === 'saved' ? '/saved-ads' : '/')));
   @endphp
   @continue(($it['side'] ?? 'right') !== $side || ! ($it['show'] ?? true) || ! $need || $text === '')
+@if($t === 'logo' && file_exists(public_path('images/jd-logo.png')))
+<a href="{{ route('home') }}"><img src="{{ asset('images/jd-logo.png') }}" alt="janaydey.com" style="height:52px;width:52px"></a>
+@continue
+@endif
   @if($t === 'categories')<button type="button" class="hb {{ $look }}" style="{{ $css }}" onclick="document.body.classList.add('side-open')">{{ $text }}</button>
   @elseif($t === 'near')<button type="button" class="hb {{ $look }}" style="{{ $css }}" onclick="navigator.geolocation.getCurrentPosition(p=>location.href='{{ url('/near-me') }}?lat='+p.coords.latitude.toFixed(3)+'&lng='+p.coords.longitude.toFixed(3),()=>alert('Location ki ijazat dein'))">{{ $text }}</button>
   @elseif($t === 'logout')<form method="POST" action="{{ route('logout') }}">@csrf<button class="hb {{ $look }}" style="{{ $css }}">{{ $text }}</button></form>
