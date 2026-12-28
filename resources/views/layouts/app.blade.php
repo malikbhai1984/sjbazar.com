@@ -24,6 +24,14 @@
   if (typeof gtag === "function") gtag("event", "ad_posted", {event_category:"classifieds",event_label:"seller_store",currency:"PKR",value:1});
 @endif
 </script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=AW-18658146767"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'AW-18658146767');
+</script>
 </head>
 <body class="bg-slate-50 text-slate-900">
 @include('partials.header')
