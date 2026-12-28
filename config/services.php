@@ -38,4 +38,5 @@ return [
         ],
     ],
 
+    'ga4' => ['api_secret' => env('GA4_API_SECRET')],
 ];
