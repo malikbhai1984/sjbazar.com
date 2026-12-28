@@ -7,6 +7,7 @@
 <div class="p-4 flex flex-wrap items-center justify-between gap-3">
 <div><div class="font-semibold">{{ $ad->title }}</div><div class="text-xs text-slate-500">{{ $ad->city?->name }} · {{ $ad->category?->name }} · {{ $ad->price ? "PKR " . number_format($ad->price) : "Call for Price" }} · <span class="uppercase font-medium">{{ $ad->status }}</span></div></div>
 <div class="flex items-center gap-2">
+<a href="{{ route('seller.edit', $ad) }}" class="px-3 py-1.5 border border-emerald-700 text-emerald-700 rounded text-xs font-bold">&#9998; Edit</a>
 @if($ad->status !== "sold")<form method="POST" action="{{ route("seller.sold", $ad) }}">@csrf @method("PATCH")<button class="px-3 py-1.5 border rounded text-xs">Mark Sold</button></form>@endif
 <form method="POST" action="{{ route("seller.destroy", $ad) }}" onsubmit="return confirm('Delete this ad?')">@csrf @method("DELETE")<button class="px-3 py-1.5 border border-red-300 text-red-700 rounded text-xs">Delete</button></form>
 </div></div>
