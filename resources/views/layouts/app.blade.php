@@ -19,6 +19,14 @@
   function gtag(){dataLayer.push(arguments);}
   gtag("js", new Date());
   gtag("config", "G-H72Q4HW5R1");
+@if (session("ad_posted"))
+  gtag("event", "ad_posted", {
+    event_category: "classifieds",
+    event_label: "seller_store",
+    currency: "PKR",
+    value: 1
+  });
+@endif
 </script>
 </head>
 <body class="bg-slate-50 text-slate-900">
