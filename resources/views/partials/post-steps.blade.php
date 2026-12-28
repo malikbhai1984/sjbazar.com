@@ -17,3 +17,11 @@ const cur=sel.selectedOptions[0];
 cur&&cur.value?pick(cur.value,cur.parentElement.label+' › '+cur.textContent.trim()):main();
 });
 </script>
+<style>section:has(.cat-grid),footer,#pc[hidden]{display:none!important}</style>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+const ps=document.getElementById('ps'), pc=document.getElementById('pc'), form=ps.closest('form'), h=form.querySelector('h1');
+form.prepend(...[h,pc,ps].filter(Boolean));
+document.addEventListener('click',e=>{if(e.target.closest('#ps button, #pb'))setTimeout(()=>window.scrollTo(0,0),80);},true);
+});
+</script>
