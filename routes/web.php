@@ -146,3 +146,5 @@ Route::get('/sitemap.xml', function () {
     return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
 });
 Route::view('/data-deletion', 'legal.data-deletion')->name('data-deletion');
+
+Route::redirect('/add/pakistan', '/', 301);
