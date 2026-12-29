@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+@if(config('services.facebook.app_id'))<meta property="fb:app_id" content="{{ config('services.facebook.app_id') }}">@endif
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>@yield("title", "janaydey.com — Pakistan Classifieds")</title>
