@@ -1,3 +1,20 @@
+@php
+$p=$ad->images->first()?->path;
+$img=$p?asset("storage/".ltrim($p,"/")):asset("images/og-default.jpg");
+$pr=$ad->price?"Rs ".number_format((float)$ad->price):"Call for Price";
+$ct=$ad->city?->name??"Pakistan";
+$d=\Illuminate\Support\Str::limit(strip_tags($ad->description??($pr." - ".$ct." | janaydey.com")),155);
+@endphp
+@push("meta")
+<link rel="canonical" href="{{ url("/ads/".$ad->slug) }}">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="Janaydey.com">
+<meta property="og:title" content="{{ $ad->title }} ({{ $pr }}) - {{ $ct }}">
+<meta property="og:description" content="{{ $d }}">
+<meta property="og:url" content="{{ url("/ads/".$ad->slug) }}">
+<meta property="og:image" content="{{ $img }}">
+<meta name="twitter:card" content="summary_large_image">
+@endpush
 @extends('layouts.app')
 @section('title', $ad->title.' — janaydey.com')
 @section('content')

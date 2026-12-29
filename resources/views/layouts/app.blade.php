@@ -32,6 +32,7 @@
   gtag('js', new Date());
   gtag('config', 'AW-18658146767');
 </script>
+@stack("meta")
 </head>
 <body class="bg-slate-50 text-slate-900">
 @include('partials.header')
