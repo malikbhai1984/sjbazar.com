@@ -21,6 +21,7 @@ class AdsTable
                 TextColumn::make('id')->label('Ad ID')->searchable()->sortable(),
                 TextColumn::make('user_id')->label('User ID')->searchable(),
                 TextColumn::make('reports')->badge()->color('danger')->state(function ($record) { $n = \App\Models\Report::where('ad_id', $record->id)->count(); return $n ? ($n >= 10 ? $n.' URGENT' : (string) $n) : null; }),
+TextColumn::make('tareekh')->label('Date')->state(fn ($record) => $record->created_at)->dateTime('d M Y, h:i A', 'Asia/Karachi'),
                 TextColumn::make('title')->searchable()->sortable()->limit(40),
                 TextColumn::make('category.name')->searchable()->sortable(),
                 TextColumn::make('city.name')->searchable()->sortable(),

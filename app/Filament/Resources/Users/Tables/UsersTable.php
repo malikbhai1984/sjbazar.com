@@ -21,6 +21,7 @@ class UsersTable
                 TextColumn::make('email')
                     ->label('Email address')
                     ->searchable(),
+TextColumn::make('tareekh')->label('Date')->state(fn ($record) => $record->created_at)->dateTime('d M Y, h:i A', 'Asia/Karachi'),
 TextColumn::make('shehar')->label('City')->state(fn ($record) => $record->signup_city ?: \App\Models\Ad::withTrashed()->where('user_id', $record->id)->get()->map(fn ($a) => $a->city?->name)->filter()->unique()->implode(', ') ?: 'Ad nahi lagayi'),
                 TextColumn::make('total')->label('Kul ads')->state(fn ($record) => \App\Models\Ad::withTrashed()->where('user_id', $record->id)->count()),
                 TextColumn::make('gone')->label('Delete hui')->state(fn ($record) => \App\Models\Ad::onlyTrashed()->where('user_id', $record->id)->count()),
