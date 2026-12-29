@@ -12,7 +12,7 @@
 <div class="mx-auto max-w-6xl px-4 py-6">
     <h1 class="text-2xl font-bold">{{ $catName }} in {{ $cityName }}</h1>
     <p class="mt-2 text-sm text-gray-600">
-        {{ $cityName }} mein {{ $catName }} ke verified aur free classified ads — janaydey.com (OLX alternative in Pakistan).
+        {{ $cityName }} mein {{ $catName }} ke free classified ads — janaydey.com.
     </p>
 
     <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">

@@ -34,6 +34,7 @@
   gtag('config', 'AW-18658146767');
 </script>
 @stack("meta")
+@include('partials.og')
 </head>
 <body class="bg-slate-50 text-slate-900">
 @include('partials.header')
