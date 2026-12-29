@@ -71,7 +71,7 @@ $d=\Illuminate\Support\Str::limit(strip_tags($ad->description??($pr." - ".$ct." 
 @push("meta")
 <script type="application/ld+json">
 {!! json_encode([
-  '@context' => 'https://schema.org',
+  '@@context' => 'https://schema.org',
   '@type' => 'Product',
   'name' => $ad->title,
   'description' => \Illuminate\Support\Str::limit(strip_tags($ad->description ?? $ad->title), 300),
