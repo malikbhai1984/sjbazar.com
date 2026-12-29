@@ -55,6 +55,7 @@ class SeoLandingController extends Controller
         $description = "Buy and sell {$catName} in {$cityName} on janaydey.com. Free classified ads, local PKR prices, and direct seller contact.";
         $canonical = url("/{$citySlug}/{$catSlug}");
 
+        $robots = (isset($ads) && method_exists($ads,"total") && $ads->total() > 0) ? "index, follow" : "noindex, follow";
         return view("seo.city-category", compact(
             "ads", "citySlug", "catSlug", "cityName", "catName", "title", "description", "canonical", "robots"
         ));
