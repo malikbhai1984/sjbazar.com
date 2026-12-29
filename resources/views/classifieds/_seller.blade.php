@@ -16,3 +16,5 @@
     </div>
   </aside>
 {{-- END --}}
+
+@include('partials.share')
