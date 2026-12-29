@@ -148,3 +148,8 @@ Route::get('/sitemap.xml', function () {
 Route::view('/data-deletion', 'legal.data-deletion')->name('data-deletion');
 
 Route::redirect('/add/pakistan', '/', 301);
+
+Route::get('/feed.xml', function () {
+    $ads = \App\Models\Ad::with(["city", "images"])->where("status", "active")->latest()->limit(25)->get();
+    return response()->view("feeds.ads", compact("ads"), 200, ["Content-Type" => "application/xml; charset=UTF-8"]);
+})->name("feed.ads");

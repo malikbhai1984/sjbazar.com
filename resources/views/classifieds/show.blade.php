@@ -65,3 +65,24 @@ $d=\Illuminate\Support\Str::limit(strip_tags($ad->description??($pr." - ".$ct." 
 @include('partials.safety')
 @endsection
 {{-- END --}}
+
+
+
+@push("meta")
+<script type="application/ld+json">
+{!! json_encode([
+  '@context' => 'https://schema.org',
+  '@type' => 'Product',
+  'name' => $ad->title,
+  'description' => \Illuminate\Support\Str::limit(strip_tags($ad->description ?? $ad->title), 300),
+  'url' => url('/ads/' . $ad->slug),
+  'image' => $img,
+  'offers' => [
+    '@type' => 'Offer',
+    'priceCurrency' => 'PKR',
+    'price' => (float) ($ad->price ?? 0),
+    'availability' => 'https://schema.org/InStock',
+  ],
+], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+</script>
+@endpush
