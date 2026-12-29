@@ -13,6 +13,11 @@ class ListAds extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
+            \Filament\Actions\Action::make('adcheck')->label('Ad post check')->color('success')->action(function () {
+                $error = \App\Support\AdPostCheck::run();
+                $n = \Filament\Notifications\Notification::make()->persistent();
+                $error === '' ? $n->title('OK: ad post theek chal rahi hai')->success()->send() : $n->title('KHARAB: ad post nahi ho rahi')->body(\Illuminate\Support\Str::limit($error, 200))->danger()->send();
+            }),
             CreateAction::make(),
         ];
     }
