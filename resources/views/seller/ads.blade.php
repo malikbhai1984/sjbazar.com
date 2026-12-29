@@ -16,9 +16,8 @@
 @endforelse
 </div>
 <div class="mt-4">{{ $ads->links() }}</div>
-@endsection
 
-@if (session('ad_posted') || request()->boolean('posted'))
+@if (session('ad_posted'))
 <script>
   if (typeof gtag === 'function') {
     gtag('event', 'conversion', {
@@ -29,3 +28,4 @@
   }
 </script>
 @endif
+@endsection

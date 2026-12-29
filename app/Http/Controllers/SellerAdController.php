@@ -88,7 +88,6 @@ class SellerAdController extends Controller
                 AdImage::create(['ad_id' => $ad->id, 'path' => $path, 'sort_order' => $i]);
             }
         }
-        if ($secret = config('services.ga4.api_secret')) { try { \Illuminate\Support\Facades\Http::timeout(2)->post('https://www.google-analytics.com/mp/collect?measurement_id=G-H72Q4HW5R1&api_secret=' . $secret, ['client_id' => (string) (auth()->id() ?? request()->session()->getId()), 'events' => [['name' => 'ad_posted', 'params' => ['currency' => 'PKR', 'value' => 1]]]]); } catch (\Throwable $e) {} } 
         return redirect()->route('seller.ads')->with(['status' => 'Ad submitted for review.', 'ad_posted' => 1]);
     }
     private function categoryValues(Request $request, int $categoryId): array
