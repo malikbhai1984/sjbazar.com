@@ -153,3 +153,7 @@ Route::get('/feed.xml', function () {
     $ads = \App\Models\Ad::with(["city", "images"])->where("status", "active")->latest()->limit(25)->get();
     return response()->view("feeds.ads", compact("ads"), 200, ["Content-Type" => "application/xml; charset=UTF-8"]);
 })->name("feed.ads");
+
+Route::get("/{city}/{category}", [\App\Http\Controllers\SeoLandingController::class, "cityCategory"])
+    ->where(["city" => "[a-z0-9-]+", "category" => "[a-z0-9-]+"])
+    ->name("seo.city-category");

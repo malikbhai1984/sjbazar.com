@@ -7,12 +7,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://janaydey.com/post-ad</loc>
-    <lastmod>2026-12-29T09:26:08+00:00</lastmod>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://janaydey.com/ads/imported-quality-full-hd-wifi-cctv-camera-4wwqak</loc>
     <lastmod>2026-12-28T19:39:09+00:00</lastmod>
     <changefreq>daily</changefreq>
@@ -41,5 +35,40 @@
     <lastmod>2026-12-27T08:15:41+00:00</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://janaydey.com/lahore/electronics</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://janaydey.com/lahore/mobiles</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://janaydey.com/lahore/solar-lights</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://janaydey.com/gujranwala/solar-lights</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://janaydey.com/gujranwala/electronics</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://janaydey.com/islamabad/electronics</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://janaydey.com/karachi/electronics</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
 </urlset>
