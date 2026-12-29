@@ -1,3 +1,9 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /my-ads
+Disallow: /post-ad
+Disallow: /login
+Disallow: /register
+
 Sitemap: https://janaydey.com/sitemap.xml
