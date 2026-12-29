@@ -5,6 +5,7 @@
 @push("meta")
 <meta name="description" content="{{ $description }}">
 <link rel="canonical" href="{{ $canonical }}">
+<meta name="robots" content="{{ $robots ?? 'index, follow' }}">
 @endpush
 
 @section("content")

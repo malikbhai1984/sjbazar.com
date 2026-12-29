@@ -56,7 +56,7 @@ class SeoLandingController extends Controller
         $canonical = url("/{$citySlug}/{$catSlug}");
 
         return view("seo.city-category", compact(
-            "ads", "citySlug", "catSlug", "cityName", "catName", "title", "description", "canonical"
+            "ads", "citySlug", "catSlug", "cityName", "catName", "title", "description", "canonical", "robots"
         ));
     }
 }
