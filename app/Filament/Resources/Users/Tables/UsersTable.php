@@ -13,6 +13,7 @@ class UsersTable
     public static function configure(Table $table): Table
     {
         return $table
+->defaultSort(fn ($query) => $query->orderByDesc(\App\Models\Activity::selectRaw('max(created_at)')->whereColumn('activities.user_id', 'users.id'))->orderByDesc('users.id'))
             ->columns([
                 TextColumn::make('id')->label('User ID')->searchable()->sortable(),
                 TextColumn::make('name')

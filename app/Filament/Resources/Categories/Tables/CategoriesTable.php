@@ -16,7 +16,7 @@ class CategoriesTable
     {
         return $table
             ->reorderable('sort_order')
-            ->defaultSort('sort_order')
+            ->defaultSort('id', 'desc')
             ->columns([
                 TextColumn::make('parent.name')
                     ->searchable(),
