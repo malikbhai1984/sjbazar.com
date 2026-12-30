@@ -51,5 +51,6 @@
 @include('partials.olx-auth-modal')
 @include('partials.footer')
 @include('partials.sidebar')
+@include('partials.card-share')
 </body>
 </html>
